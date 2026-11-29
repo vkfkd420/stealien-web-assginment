@@ -22,7 +22,10 @@
 - [x] Docker: 단일 컨테이너(FE 정적 파일을 Spring이 서빙), `docker-compose.yml`
 - [x] 연동 확인: 계정별 조회 건수, 라이선스 부여 후 조회 범위 변화, 권한 밖 앱이 든 공유 조건 처리
 - [x] 설계·구현 문서 [DESIGN.md](DESIGN.md) 작성
-- [x] 첫 커밋 `23268cd` `[강현민] 앱 보안 이벤트 관리 시스템 FE·BE·docker-compose 구현` (master 브랜치, 원격 저장소 없음)
+- [x] 첫 커밋 `23268cd` `[강현민] 앱 보안 이벤트 관리 시스템 FE·BE·docker-compose 구현`
+- [x] 원격 저장소 연결 후 push: https://github.com/vkfkd420/stealien-web-assginment (`master`)
+
+> 작업 단위가 끝날 때마다 이 노트를 갱신하고 commit + push 한다(다른 PC에서 이어서 작업하기 위해).
 
 ### 남은 일 / 다음에 할 만한 것
 - [ ] 화면 직접 둘러보고 수정할 부분 정리
@@ -33,7 +36,7 @@
   - 감사 로그, 로그인 시도 제한
   - FE 번들 분할(현재 약 1.3MB)
   - 화면(컴포넌트) 단위 테스트
-- [ ] 제출 방식(저장소 업로드 또는 압축) 확인 후 원격 저장소 연결
+- [ ] 저장소 이름 오타(`assginment`) 수정 여부 결정. GitHub에서 바꾸면 `git remote set-url origin <새 주소>`로 맞춘다.
 
 ## 2. 개발 환경 (이 PC 기준)
 
@@ -61,6 +64,23 @@
   - 이 경우 Linux 컨테이너 빌드에서 `gradlew` 실행이 실패할 수 있다.
   - 문제가 생기면 `.gitattributes`에 `gradlew text eol=lf`를 추가한다. 아직 추가하지 않았다.
 - **git 사용자**: `강현민`으로 설정돼 있다. 커밋 메시지 형식은 `[강현민] 변경사항 내용`이다.
+
+### 다른 PC에서 이어서 작업하기
+1. 다음을 설치한다.
+   - Node.js 24.13.1(정확한 버전), JDK 17, Git, Docker Desktop
+   - Docker용 WSL2와 BIOS 가상화 설정
+2. 저장소를 받는다.
+   ```powershell
+   git clone https://github.com/vkfkd420/stealien-web-assginment.git
+   cd stealien-web-assginment
+   git config user.name "강현민"
+   ```
+3. Windows라면 클론한 뒤 `backend/gradlew`의 줄바꿈이 CRLF로 바뀌지 않았는지 확인한다.
+   - Docker 빌드가 `gradlew` 실행 단계에서 실패하면 이게 원인이다.
+   - `git config --global core.autocrlf input`으로 받거나, `.gitattributes`를 추가한다.
+4. FE를 처음 실행할 때 `frontend` 폴더에서 `npm ci`를 실행한다. `node_modules`는 커밋하지 않는다.
+5. 이 노트의 "남은 일"부터 이어서 작업한다. 작업을 마치면 노트를 갱신하고 push한다.
+   - 다른 PC에서 작업을 시작하기 전에는 먼저 `git pull`을 실행한다.
 
 ## 3. 실행 방법 요약
 
