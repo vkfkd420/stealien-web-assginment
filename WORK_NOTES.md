@@ -1,0 +1,120 @@
+# 작업 노트 (진행 상황 · 환경 세팅)
+
+> 개인 작업 기록용 메모입니다. 제출용 설계 문서는 [DESIGN.md](DESIGN.md)입니다.
+> 마지막 갱신: 2026-11-30
+
+## 1. 어디까지 했나
+
+### 완료
+- [x] 과제 분석 후 설계 확정: FE 주력, BE는 주요 API를 실제로 구현해 연동, mock은 자체 레이어, UI는 Ant Design
+- [x] BE (Spring Boot 3.5.16 + JPA + H2 + Spring Security 세션 로그인)
+  - 인증: 로그인, 로그아웃, 내 정보(`/api/auth/*`)
+  - 관리: 앱, 그룹(라이선스), 사용자(개인 라이선스)
+  - 이벤트: JSONL 수집(멱등, 줄 단위 검증), 검색·요약·옵션
+  - 조회 조건: 저장, 공유, 수정·삭제(작성자만)
+  - 시드 데이터: 앱 8개, 이벤트 100건, 계정 7개, 공유 조건 1개
+- [x] FE (React 19 + Vite 8 + antd 6 + react-router)
+  - 화면: 로그인, 대시보드, 이벤트 수집, 앱 관리, 그룹 관리, 사용자 관리
+  - 역할별 메뉴와 라우트 가드
+  - 조회 조건을 URL에 담아 링크로 공유
+  - 실제 API와 mock 전환(`VITE_API_MODE`). 실제 빌드에는 mock 코드가 들어가지 않음
+- [x] 테스트: BE 14개 통과(`./gradlew test`), FE 16개 통과(`npm test`)
+- [x] Docker: 단일 컨테이너(FE 정적 파일을 Spring이 서빙), `docker-compose.yml`
+- [x] 연동 확인: 계정별 조회 건수, 라이선스 부여 후 조회 범위 변화, 권한 밖 앱이 든 공유 조건 처리
+- [x] 설계·구현 문서 [DESIGN.md](DESIGN.md) 작성
+- [x] 첫 커밋 `23268cd` `[강현민] 앱 보안 이벤트 관리 시스템 FE·BE·docker-compose 구현` (master 브랜치, 원격 저장소 없음)
+
+### 남은 일 / 다음에 할 만한 것
+- [ ] 화면 직접 둘러보고 수정할 부분 정리
+- [ ] 제출 전 처음부터 다시 검증: `docker compose down -v` → `docker compose up --build`
+- [ ] (선택) 미구현 항목. 자세한 내용은 DESIGN.md 10장
+  - SDK용 수집 API(API 키 인증)
+  - 요약 집계를 DB 쿼리로 처리(지금은 메모리에서 집계)
+  - 감사 로그, 로그인 시도 제한
+  - FE 번들 분할(현재 약 1.3MB)
+  - 화면(컴포넌트) 단위 테스트
+- [ ] 제출 방식(저장소 업로드 또는 압축) 확인 후 원격 저장소 연결
+
+## 2. 개발 환경 (이 PC 기준)
+
+| 항목 | 버전 | 비고 |
+|---|---|---|
+| OS | Windows 11 Home | |
+| Node.js | **24.13.1** | MSI로 설치(`C:\Program Files\nodejs`) |
+| npm | Node 24.13.1에 포함된 버전 | |
+| JDK | Temurin 17.0.20.1 | BE 빌드와 테스트에 사용 |
+| Gradle | 8.14.3 (wrapper) | 따로 설치할 필요 없음 |
+| Docker | Docker Desktop (Engine 29.9.3, Compose v5.7.1) | WSL2 백엔드 |
+| WSL | 2 | Docker Desktop에 필요 |
+| BIOS | SVM(가상화) **Enabled** | WSL2와 Docker에 필요. 이미 켜 둠 |
+
+### 주의할 점
+- **Node 버전 고정**: `frontend/.nvmrc`는 24.13.1, `.npmrc`는 `engine-strict=true`이고, `scripts/check-node.mjs`가 버전이 다르면 실행을 막는다.
+  - winget으로 설치한 Node 22(`...\WinGet\Packages\OpenJS.NodeJS.22...`)도 PATH에 남아 있다.
+  - 지금은 `C:\Program Files\nodejs`가 먼저 잡혀서 24.13.1로 실행된다.
+  - 다른 버전이 잡히면 먼저 `node -v`로 확인한다. 필요하면 Node 22를 제거하거나 PATH 순서를 바꾼다.
+- **Docker Desktop은 직접 실행해야 한다**: 재부팅 후 Docker Desktop이 꺼져 있으면 `docker` 명령이 `failed to connect to the docker API ... dockerDesktopLinuxEngine` 오류를 낸다.
+  - Docker Desktop을 실행하고 고래 아이콘이 Running이 될 때까지 기다린 뒤 다시 시도한다.
+  - 2026-11-30 확인 시점에는 꺼져 있었다.
+- **줄바꿈**: git 설정이 `core.autocrlf=true`다. 저장소에는 LF로 커밋돼 있다.
+  - 다시 체크아웃하면 `backend/gradlew`가 CRLF로 바뀔 수 있다.
+  - 이 경우 Linux 컨테이너 빌드에서 `gradlew` 실행이 실패할 수 있다.
+  - 문제가 생기면 `.gitattributes`에 `gradlew text eol=lf`를 추가한다. 아직 추가하지 않았다.
+- **git 사용자**: `강현민`으로 설정돼 있다. 커밋 메시지 형식은 `[강현민] 변경사항 내용`이다.
+
+## 3. 실행 방법 요약
+
+### Docker (FE·BE 연동, 제출 기준)
+```powershell
+docker compose up --build        # 처음 또는 코드 변경 후 (이미지 빌드 중에 BE 테스트도 실행)
+docker compose up -d             # 이미 빌드했으면 백그라운드로 실행
+docker compose down              # 중지 (데이터 유지)
+docker compose down -v           # 중지 + H2 데이터 삭제 → 다음 실행 때 시드 데이터로 초기화
+```
+- 접속 주소: http://localhost:8080
+- H2 DB는 볼륨 `app-data`의 `/app/data`에 저장된다. 화면에서 데이터를 바꿨다면 `down -v`로 초기화한다.
+
+### 로컬 개발
+```powershell
+# BE (backend 폴더에서, 8080 포트)
+./gradlew bootRun
+./gradlew test
+
+# FE (frontend 폴더에서)
+npm ci
+npm run dev        # http://localhost:5173, /api 는 BE(8080)로 프록시
+npm run dev:mock   # BE 없이 mock 모드 (localStorage 저장, 화면 상단에서 초기화)
+npm test           # vitest
+npm run typecheck
+npm run build      # 실제 API 빌드 / build:mock = mock 빌드
+```
+
+### Claude 브라우저 미리보기
+- `D:\workspace\web-project\.claude\launch.json`에 `fe-mock` 설정이 있다(제출 폴더 밖).
+
+## 4. 테스트 계정
+
+비밀번호는 모두 `Passw0rd!`
+
+| 아이디 | 역할 | 그룹 | 조회 가능 이벤트 수 |
+|---|---|---|---|
+| admin | 관리자 | - | 100 |
+| alpha-admin | 그룹관리자 | Alpha | 39 |
+| alpha-user1 | 일반 | Alpha | 16 (Atlas Android·iOS) |
+| alpha-user2 | 일반 | Alpha | 9 (Beacon Android) |
+| bravo-admin | 그룹관리자 | Bravo | 72 |
+| bravo-user1 | 일반 | Bravo | 36 (Cedar Android, Delta iOS) |
+| bravo-user2 | 일반 | Bravo | 0 (라이선스 없음) |
+
+## 5. 폴더 구조
+
+```
+web-project/
+├─ backend/        Spring Boot (com.example.hiring.*: app, event, group, user, query, security, seed, common)
+├─ frontend/       React (src/api: real·mock, pages, components, auth, routes, utils)
+├─ dataset/        events.jsonl (시드와 mock 공통 원본)
+├─ Dockerfile      FE 빌드 → BE 빌드(테스트 포함) → JRE 런타임
+├─ docker-compose.yml
+├─ DESIGN.md       제출용 설계·구현 문서
+└─ WORK_NOTES.md   이 파일
+```
