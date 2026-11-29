@@ -1,0 +1,35 @@
+{
+  "name": "web-hiring-starter",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.13.1"
+  },
+  "scripts": {
+    "dev": "node ./scripts/check-node.mjs && vite --host 0.0.0.0",
+    "dev:mock": "node ./scripts/check-node.mjs && vite --host 0.0.0.0 --mode mock",
+    "build": "node ./scripts/check-node.mjs && tsc --noEmit && vite build",
+    "build:mock": "node ./scripts/check-node.mjs && tsc --noEmit && vite build --mode mock",
+    "typecheck": "node ./scripts/check-node.mjs && tsc --noEmit",
+    "test": "node ./scripts/check-node.mjs && vitest run",
+    "preview": "node ./scripts/check-node.mjs && vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@ant-design/icons": "6.3.4",
+    "antd": "6.7.2",
+    "dayjs": "1.11.23",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "typescript": "7.0.2",
+    "vite": "8.3.4",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    image: app-security-events:local
+    container_name: app-security-events
+    ports:
+      - "8080:8080"
+    volumes:
+      # H2 파일 DB. 초기 상태로 되돌리려면 docker compose down -v
+      - app-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  app-data:

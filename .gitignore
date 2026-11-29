@@ -1,0 +1,13 @@
+# backend
+backend/.gradle/
+backend/build/
+backend/data/
+data/
+# frontend
+frontend/node_modules/
+frontend/dist/
+# ide / os
+.idea/
+.vscode/
+*.iml
+.DS_Store
