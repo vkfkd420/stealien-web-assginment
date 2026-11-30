@@ -1,10 +1,11 @@
 import { ImportOutlined, PlusOutlined } from "@ant-design/icons";
-import { App as AntApp, Button, Card, Form, Input, Modal, Select, Switch, Table, Tag, Typography } from "antd";
+import { App as AntApp, Button, Card, Form, Grid, Input, Modal, Select, Switch, Table, Tag, Typography } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import type { App, AppImportResult } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import ImportResultView from "../../components/common/ImportResultView";
 import JsonlUpload from "../../components/common/JsonlUpload";
+import MobileList from "../../components/common/MobileList";
 import { useApiError } from "../../hooks/useApiError";
 import { OS_LABEL } from "../../utils/format";
 
@@ -16,12 +17,16 @@ interface AppForm {
 }
 
 /** ADMIN 전용. 앱 등록·수정·비활성화와 이벤트 JSONL 에서 앱 일괄 등록. */
+const statusTag = (enabled: boolean) => (enabled ? <Tag color="green">활성</Tag> : <Tag>비활성</Tag>);
+
 export default function AppsPage() {
   const { api, refresh } = useAuth();
   const { message } = AntApp.useApp();
   const handleError = useApiError();
   const [apps, setApps] = useState<App[]>([]);
   const [loading, setLoading] = useState(false);
+  // 좁은 화면(md 미만)에서는 표 대신 카드 목록으로 보여준다.
+  const narrow = Grid.useBreakpoint().md === false;
   const [editing, setEditing] = useState<App | "new" | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -92,35 +97,50 @@ export default function AppsPage() {
           </Button>
         </div>
       </div>
-      <Card size="small">
-        <Table<App>
-          rowKey="id"
-          size="small"
-          loading={loading}
-          scroll={{ x: "max-content" }}
-          dataSource={apps}
-          pagination={false}
-          columns={[
-            { title: "앱 이름", dataIndex: "appName" },
-            { title: "패키지명", dataIndex: "packageName" },
-            { title: "OS", dataIndex: "osType", width: 100, render: (v: string) => OS_LABEL[v] ?? v },
-            {
-              title: "상태",
-              dataIndex: "enabled",
-              width: 100,
-              render: (enabled: boolean) => (enabled ? <Tag color="green">활성</Tag> : <Tag>비활성</Tag>)
-            },
-            {
-              title: "",
-              width: 80,
-              render: (_, record) => (
-                <Button size="small" onClick={() => openEdit(record)}>
-                  수정
-                </Button>
-              )
-            }
-          ]}
-        />
+      <Card size="small" className={narrow ? "list-card" : undefined}>
+        {narrow ? (
+          <MobileList
+            loading={loading}
+            emptyText="등록된 앱이 없습니다."
+            items={apps.map((app) => ({
+              key: app.id,
+              title: app.appName,
+              subtitle: app.packageName,
+              extra: statusTag(app.enabled),
+              body: <Tag>{OS_LABEL[app.osType] ?? app.osType}</Tag>,
+              actions: <Button onClick={() => openEdit(app)}>수정</Button>
+            }))}
+          />
+        ) : (
+          <Table<App>
+            rowKey="id"
+            size="small"
+            loading={loading}
+            scroll={{ x: "max-content" }}
+            dataSource={apps}
+            pagination={false}
+            columns={[
+              { title: "앱 이름", dataIndex: "appName" },
+              { title: "패키지명", dataIndex: "packageName" },
+              { title: "OS", dataIndex: "osType", width: 100, render: (v: string) => OS_LABEL[v] ?? v },
+              {
+                title: "상태",
+                dataIndex: "enabled",
+                width: 100,
+                render: statusTag
+              },
+              {
+                title: "",
+                width: 80,
+                render: (_, record) => (
+                  <Button size="small" onClick={() => openEdit(record)}>
+                    수정
+                  </Button>
+                )
+              }
+            ]}
+          />
+        )}
       </Card>
 
       <Modal

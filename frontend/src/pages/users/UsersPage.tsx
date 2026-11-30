@@ -1,9 +1,10 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { App as AntApp, Button, Card, Form, Input, Modal, Select, Switch, Table, Tag, Typography } from "antd";
+import { App as AntApp, Button, Card, Form, Grid, Input, Modal, Select, Switch, Table, Tag, Typography } from "antd";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { App, Group, Role, User } from "../../api/types";
 import { useAuth, useMe } from "../../auth/AuthContext";
 import LicenseModal from "../../components/common/LicenseModal";
+import MobileList from "../../components/common/MobileList";
 import { useApiError } from "../../hooks/useApiError";
 import { ROLE_COLOR, ROLE_LABEL } from "../../utils/format";
 
@@ -31,6 +32,8 @@ export default function UsersPage() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [apps, setApps] = useState<App[]>([]);
   const [loading, setLoading] = useState(false);
+  // 좁은 화면(md 미만)에서는 표 대신 카드 목록으로 보여준다.
+  const narrow = Grid.useBreakpoint().md === false;
   const [groupFilter, setGroupFilter] = useState<number | null>(null);
   const [editing, setEditing] = useState<User | "new" | null>(null);
   const [licenseTarget, setLicenseTarget] = useState<User | null>(null);
@@ -112,6 +115,33 @@ export default function UsersPage() {
   const canManage = (target: User) =>
     target.role !== "ADMIN" && (isAdmin || (target.role === "USER" && target.groupId === me.groupId));
 
+  // 표의 "조회 가능 앱" 칸과 모바일 카드 본문이 같이 쓴다.
+  const accessibleApps = (record: User) => {
+    if (record.role === "ADMIN") return <span className="text-secondary">전체 앱 조회</span>;
+    if (record.role === "GROUP_ADMIN") return <span className="text-secondary">그룹 라이선스 전체</span>;
+    return record.licenseAppIds.length ? (
+      record.licenseAppIds.map((id) => <Tag key={id}>{appById.get(id)?.appName ?? id}</Tag>)
+    ) : (
+      <span className="text-secondary">조회 가능 앱 없음</span>
+    );
+  };
+
+  const rowActions = (record: User, size?: "small") =>
+    canManage(record) && (
+      <>
+        {record.role === "USER" && (
+          <Button size={size} onClick={() => setLicenseTarget(record)}>
+            라이선스
+          </Button>
+        )}
+        <Button size={size} onClick={() => openEdit(record)}>
+          수정
+        </Button>
+      </>
+    );
+
+  const statusTag = (enabled: boolean) => (enabled ? <Tag color="green">활성</Tag> : <Tag>비활성</Tag>);
+
   return (
     <div className="page">
       <div className="page-header">
@@ -137,56 +167,44 @@ export default function UsersPage() {
           {me.groupName} 그룹의 사용자를 관리합니다. 일반 사용자에게는 그룹이 보유한 앱 라이선스 안에서만 부여할 수 있습니다.
         </Typography.Paragraph>
       )}
-      <Card size="small">
-        <Table<User>
-          rowKey="id"
-          size="small"
-          loading={loading}
-          dataSource={visibleUsers}
-          pagination={{ pageSize: 20, hideOnSinglePage: true }}
-          scroll={{ x: 900 }}
-          columns={[
-            { title: "아이디", dataIndex: "loginId", width: 130 },
-            { title: "이름", dataIndex: "name", width: 140 },
-            { title: "역할", dataIndex: "role", width: 110, render: (role: Role) => <Tag color={ROLE_COLOR[role]}>{ROLE_LABEL[role]}</Tag> },
-            { title: "그룹", dataIndex: "groupName", width: 90, render: (v: string | null) => v ?? "-" },
-            {
-              title: "조회 가능 앱",
-              render: (_, record) => {
-                if (record.role === "ADMIN") return <span className="text-secondary">전체</span>;
-                if (record.role === "GROUP_ADMIN") return <span className="text-secondary">그룹 라이선스 전체</span>;
-                return record.licenseAppIds.length ? (
-                  record.licenseAppIds.map((id) => <Tag key={id}>{appById.get(id)?.appName ?? id}</Tag>)
-                ) : (
-                  <span className="text-secondary">없음</span>
-                );
-              }
-            },
-            {
-              title: "상태",
-              dataIndex: "enabled",
-              width: 80,
-              render: (enabled: boolean) => (enabled ? <Tag color="green">활성</Tag> : <Tag>비활성</Tag>)
-            },
-            {
-              title: "",
-              width: 160,
-              render: (_, record) =>
-                canManage(record) && (
-                  <div className="row-actions">
-                    {record.role === "USER" && (
-                      <Button size="small" onClick={() => setLicenseTarget(record)}>
-                        라이선스
-                      </Button>
-                    )}
-                    <Button size="small" onClick={() => openEdit(record)}>
-                      수정
-                    </Button>
-                  </div>
-                )
-            }
-          ]}
-        />
+      <Card size="small" className={narrow ? "list-card" : undefined}>
+        {narrow ? (
+          <MobileList
+            loading={loading}
+            emptyText="사용자가 없습니다."
+            items={visibleUsers.map((user) => ({
+              key: user.id,
+              title: user.name,
+              subtitle: `${user.loginId}${user.groupName ? ` · ${user.groupName}` : ""}`,
+              extra: statusTag(user.enabled),
+              body: (
+                <>
+                  <Tag color={ROLE_COLOR[user.role]}>{ROLE_LABEL[user.role]}</Tag>
+                  {accessibleApps(user)}
+                </>
+              ),
+              actions: rowActions(user) || undefined
+            }))}
+          />
+        ) : (
+          <Table<User>
+            rowKey="id"
+            size="small"
+            loading={loading}
+            dataSource={visibleUsers}
+            pagination={{ pageSize: 20, hideOnSinglePage: true }}
+            scroll={{ x: 900 }}
+            columns={[
+              { title: "아이디", dataIndex: "loginId", width: 130 },
+              { title: "이름", dataIndex: "name", width: 140 },
+              { title: "역할", dataIndex: "role", width: 110, render: (role: Role) => <Tag color={ROLE_COLOR[role]}>{ROLE_LABEL[role]}</Tag> },
+              { title: "그룹", dataIndex: "groupName", width: 90, render: (v: string | null) => v ?? "-" },
+              { title: "조회 가능 앱", render: (_, record) => accessibleApps(record) },
+              { title: "상태", dataIndex: "enabled", width: 80, render: statusTag },
+              { title: "", width: 160, render: (_, record) => <div className="row-actions">{rowActions(record, "small")}</div> }
+            ]}
+          />
+        )}
       </Card>
 
       <Modal

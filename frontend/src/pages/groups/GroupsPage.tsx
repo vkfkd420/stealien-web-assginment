@@ -1,9 +1,10 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { App as AntApp, Button, Card, Form, Input, Modal, Popconfirm, Table, Tag, Typography } from "antd";
+import { App as AntApp, Button, Card, Form, Grid, Input, Modal, Popconfirm, Table, Tag, Typography } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import type { App, Group } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import LicenseModal from "../../components/common/LicenseModal";
+import MobileList from "../../components/common/MobileList";
 import { useApiError } from "../../hooks/useApiError";
 
 /** ADMIN 전용. 그룹 생성·수정·삭제와 그룹 앱 라이선스 관리. */
@@ -14,6 +15,8 @@ export default function GroupsPage() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [apps, setApps] = useState<App[]>([]);
   const [loading, setLoading] = useState(false);
+  // 좁은 화면(md 미만)에서는 표 대신 카드 목록으로 보여준다.
+  const narrow = Grid.useBreakpoint().md === false;
   const [editing, setEditing] = useState<Group | "new" | null>(null);
   const [licenseTarget, setLicenseTarget] = useState<Group | null>(null);
   const [form] = Form.useForm<{ name: string }>();
@@ -76,6 +79,31 @@ export default function GroupsPage() {
     }
   };
 
+  const licenseTags = (ids: number[]) =>
+    ids.length ? ids.map((id) => <Tag key={id}>{appById.get(id)?.appName ?? id}</Tag>) : <span className="text-secondary">라이선스 없음</span>;
+
+  const rowActions = (record: Group, size?: "small") => (
+    <>
+      <Button size={size} onClick={() => setLicenseTarget(record)}>
+        라이선스
+      </Button>
+      <Button
+        size={size}
+        onClick={() => {
+          setEditing(record);
+          form.setFieldsValue({ name: record.name });
+        }}
+      >
+        이름 변경
+      </Button>
+      <Popconfirm title="그룹을 삭제할까요?" description="소속 사용자가 있으면 삭제할 수 없습니다." onConfirm={() => handleDelete(record)}>
+        <Button size={size} danger>
+          삭제
+        </Button>
+      </Popconfirm>
+    </>
+  );
+
   return (
     <div className="page">
       <div className="page-header">
@@ -91,53 +119,42 @@ export default function GroupsPage() {
           그룹 추가
         </Button>
       </div>
-      <Card size="small">
-        <Table<Group>
-          rowKey="id"
-          size="small"
-          loading={loading}
-          dataSource={groups}
-          pagination={false}
-          columns={[
-            { title: "그룹", dataIndex: "name", width: 160 },
-            { title: "소속 사용자", dataIndex: "memberCount", width: 110, render: (v: number) => `${v}명` },
-            {
-              title: "앱 라이선스",
-              dataIndex: "licenseAppIds",
-              render: (ids: number[]) =>
-                ids.length ? ids.map((id) => <Tag key={id}>{appById.get(id)?.appName ?? id}</Tag>) : <span className="text-secondary">없음</span>
-            },
-            {
-              title: "",
-              width: 250,
-              render: (_, record) => (
-                <div className="row-actions">
-                  <Button size="small" onClick={() => setLicenseTarget(record)}>
-                    라이선스
-                  </Button>
-                  <Button
-                    size="small"
-                    onClick={() => {
-                      setEditing(record);
-                      form.setFieldsValue({ name: record.name });
-                    }}
-                  >
-                    이름 변경
-                  </Button>
-                  <Popconfirm
-                    title="그룹을 삭제할까요?"
-                    description="소속 사용자가 있으면 삭제할 수 없습니다."
-                    onConfirm={() => handleDelete(record)}
-                  >
-                    <Button size="small" danger>
-                      삭제
-                    </Button>
-                  </Popconfirm>
-                </div>
-              )
-            }
-          ]}
-        />
+      <Card size="small" className={narrow ? "list-card" : undefined}>
+        {narrow ? (
+          <MobileList
+            loading={loading}
+            emptyText="그룹이 없습니다."
+            items={groups.map((group) => ({
+              key: group.id,
+              title: group.name,
+              subtitle: `소속 사용자 ${group.memberCount}명 · 앱 라이선스 ${group.licenseAppIds.length}개`,
+              body: licenseTags(group.licenseAppIds),
+              actions: rowActions(group)
+            }))}
+          />
+        ) : (
+          <Table<Group>
+            rowKey="id"
+            size="small"
+            loading={loading}
+            dataSource={groups}
+            pagination={false}
+            columns={[
+              { title: "그룹", dataIndex: "name", width: 160 },
+              { title: "소속 사용자", dataIndex: "memberCount", width: 110, render: (v: number) => `${v}명` },
+              {
+                title: "앱 라이선스",
+                dataIndex: "licenseAppIds",
+                render: licenseTags
+              },
+              {
+                title: "",
+                width: 250,
+                render: (_, record) => <div className="row-actions">{rowActions(record, "small")}</div>
+              }
+            ]}
+          />
+        )}
       </Card>
 
       <Modal
