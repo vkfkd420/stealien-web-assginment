@@ -16,6 +16,8 @@ import { isMockMode } from "../api/client";
 import type { Role } from "../api/types";
 import { useAuth, useMe } from "../auth/AuthContext";
 import CommandPalette, { type CommandItem } from "../components/common/CommandPalette";
+import ThemeToggle, { THEME_MODE_ICON } from "../components/common/ThemeToggle";
+import { THEME_MODE_LABEL, useThemeMode, type ThemeMode } from "../theme/ThemeMode";
 import { ROLE_COLOR, ROLE_LABEL } from "../utils/format";
 
 interface MenuItem {
@@ -67,6 +69,8 @@ export default function DefaultLayout() {
   const location = useLocation();
   const narrow = !Grid.useBreakpoint().lg;
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const { mode: themeMode, setMode: setThemeMode } = useThemeMode();
+  const themeModes: ThemeMode[] = ["light", "dark", "system"];
   const menuItems = MENU_ITEMS.filter((item) => item.roles.includes(user.role));
   const current = MENU_ITEMS.find((item) => location.pathname.startsWith(item.key));
 
@@ -102,6 +106,13 @@ export default function DefaultLayout() {
   const commands: CommandItem[] = [
     ...menuItems.map((item) => ({ key: item.key, label: item.label, icon: item.icon, group: "이동", run: () => navigate(item.key) })),
     ...(isMockMode ? [{ key: "reset", label: "mock 데이터 초기화", icon: <ReloadOutlined />, group: "동작", run: handleResetMock }] : []),
+    ...themeModes.map((value) => ({
+      key: `theme-${value}`,
+      label: `테마: ${THEME_MODE_LABEL[value]}`,
+      icon: THEME_MODE_ICON[value],
+      group: "화면",
+      run: () => setThemeMode(value)
+    })),
     { key: "logout", label: "로그아웃", icon: <LogoutOutlined />, group: "동작", run: () => void handleLogout() }
   ];
 
@@ -129,6 +140,17 @@ export default function DefaultLayout() {
             )
           },
           { type: "divider" },
+          {
+            key: "theme",
+            icon: THEME_MODE_ICON[themeMode],
+            label: `테마: ${THEME_MODE_LABEL[themeMode]}`,
+            children: themeModes.map((value) => ({
+              key: `theme-${value}`,
+              icon: THEME_MODE_ICON[value],
+              label: THEME_MODE_LABEL[value],
+              onClick: () => setThemeMode(value)
+            }))
+          },
           ...(isMockMode ? [{ key: "reset", icon: <ReloadOutlined />, label: "mock 데이터 초기화", onClick: handleResetMock }] : []),
           { key: "logout", icon: <LogoutOutlined />, label: "로그아웃", danger: true, onClick: () => void handleLogout() }
         ]
@@ -222,7 +244,10 @@ export default function DefaultLayout() {
               <span className="breadcrumb-sep">/</span>
               <span className="breadcrumb-current">{current?.label ?? ""}</span>
             </div>
-            {mockTag}
+            <div className="app-header-right">
+              {mockTag}
+              <ThemeToggle />
+            </div>
           </header>
           <Layout.Content className="app-content">
             <Outlet />

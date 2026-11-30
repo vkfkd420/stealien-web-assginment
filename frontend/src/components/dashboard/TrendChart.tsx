@@ -73,8 +73,8 @@ export default function TrendChart({ items, height = 220, sparkline = false }: P
     <svg className="trend-svg" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" style={sparkline ? { height } : undefined} aria-hidden>
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#6d5dfc" stopOpacity={sparkline ? 0.22 : 0.28} />
-          <stop offset="100%" stopColor="#6d5dfc" stopOpacity={0} />
+          <stop offset="0%" style={{ stopColor: "var(--accent)" }} stopOpacity={sparkline ? 0.22 : 0.28} />
+          <stop offset="100%" style={{ stopColor: "var(--accent)" }} stopOpacity={0} />
         </linearGradient>
       </defs>
       {!sparkline &&

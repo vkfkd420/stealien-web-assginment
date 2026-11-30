@@ -81,7 +81,7 @@ export default function SearchFilter({ filters, apps, options, onSearch }: Props
       size="small"
       title={
         <span className="filter-title">
-          <FilterOutlined /> 조회 조건 {activeCount > 0 && <Badge count={activeCount} color="#6d5dfc" />}
+          <FilterOutlined /> 조회 조건 {activeCount > 0 && <Badge count={activeCount} color="var(--accent)" />}
         </span>
       }
       extra={

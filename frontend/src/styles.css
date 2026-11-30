@@ -19,6 +19,56 @@
   --radius-sm: 10px;
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --brand-bg: linear-gradient(145deg, #27272a, #09090b);
+  --brand-fg: #ffffff;
+  --avatar-bg: linear-gradient(145deg, #8b7dff, #6d5dfc);
+  --glass: rgba(255, 255, 255, 0.82);
+  --glass-bg: rgba(250, 250, 250, 0.82);
+  --glass-strong: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(0, 0, 0, 0.06);
+  --glass-soft: rgba(255, 255, 255, 0.7);
+  --mock-border: #e4defe;
+  --accent-ring: rgba(109, 93, 252, 0.2);
+  --tooltip-bg: #09090b;
+  --tooltip-fg: #ffffff;
+  --tooltip-muted: rgba(255, 255, 255, 0.6);
+  --login-glow: rgba(109, 93, 252, 0.16);
+  --login-dot: rgba(0, 0, 0, 0.07);
+  --login-card-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+}
+
+/* 다크 테마: ThemeModeProvider 가 html 에 data-theme="dark" 를 붙인다. */
+:root[data-theme="dark"] {
+  --bg: #09090b;
+  --surface: #111113;
+  --surface-muted: #1c1c1f;
+  --border: #232326;
+  --border-strong: #3a3a40;
+  --fg: #fafafa;
+  --fg-soft: #d4d4d8;
+  --muted: #a1a1aa;
+  --subtle: #71717a;
+  --accent: #8b7dff;
+  --accent-strong: #a397ff;
+  --accent-soft: rgba(139, 125, 255, 0.14);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --brand-bg: linear-gradient(145deg, #fafafa, #d4d4d8);
+  --brand-fg: #09090b;
+  --avatar-bg: linear-gradient(145deg, #a397ff, #7c6cff);
+  --glass: rgba(17, 17, 19, 0.78);
+  --glass-bg: rgba(9, 9, 11, 0.78);
+  --glass-strong: rgba(24, 24, 27, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-soft: rgba(17, 17, 19, 0.7);
+  --mock-border: rgba(139, 125, 255, 0.35);
+  --accent-ring: rgba(139, 125, 255, 0.28);
+  --tooltip-bg: #fafafa;
+  --tooltip-fg: #09090b;
+  --tooltip-muted: rgba(9, 9, 11, 0.55);
+  --login-glow: rgba(139, 125, 255, 0.22);
+  --login-dot: rgba(255, 255, 255, 0.07);
+  --login-card-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
 }
 
 * {
@@ -98,8 +148,8 @@ kbd {
   height: 32px;
   border-radius: 9px;
   font-size: 17px;
-  color: #fff;
-  background: linear-gradient(145deg, #27272a, #09090b);
+  color: var(--brand-fg);
+  background: var(--brand-bg);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), var(--shadow-xs);
 }
 
@@ -222,7 +272,7 @@ kbd {
 
 .user-avatar {
   flex: none;
-  background: linear-gradient(145deg, #8b7dff, #6d5dfc);
+  background: var(--avatar-bg);
   font-weight: 600;
 }
 
@@ -271,7 +321,7 @@ kbd {
   padding: 0 24px;
   border-bottom: 1px solid var(--border);
   border-radius: 16px 16px 0 0;
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--glass);
   backdrop-filter: saturate(180%) blur(12px);
 }
 
@@ -281,6 +331,18 @@ kbd {
   gap: 8px;
   min-width: 0;
   font-size: 13.5px;
+}
+
+.app-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle .ant-segmented-item-label {
+  min-height: 24px;
+  padding: 0 8px;
+  line-height: 24px;
 }
 
 .breadcrumb-root,
@@ -295,7 +357,7 @@ kbd {
 
 .mock-badge {
   padding: 2px 8px;
-  border: 1px solid #e4defe;
+  border: 1px solid var(--mock-border);
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent-strong);
@@ -327,7 +389,7 @@ kbd {
   height: 56px;
   padding: 0 14px 0 16px;
   border-bottom: 1px solid var(--border);
-  background: rgba(250, 250, 250, 0.82);
+  background: var(--glass-bg);
   backdrop-filter: saturate(180%) blur(12px);
 }
 
@@ -359,9 +421,9 @@ kbd {
   display: flex;
   gap: 2px;
   padding: 6px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--glass-border);
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--glass-strong);
   box-shadow: var(--shadow-float);
   backdrop-filter: saturate(180%) blur(16px);
 }
@@ -540,9 +602,15 @@ kbd {
   justify-content: center;
   padding: 48px 20px;
   background:
-    radial-gradient(ellipse 60% 50% at 50% -10%, rgba(109, 93, 252, 0.16), transparent 70%),
-    radial-gradient(circle, rgba(0, 0, 0, 0.07) 1px, transparent 1px) 0 0 / 22px 22px,
+    radial-gradient(ellipse 60% 50% at 50% -10%, var(--login-glow), transparent 70%),
+    radial-gradient(circle, var(--login-dot) 1px, transparent 1px) 0 0 / 22px 22px,
     var(--bg);
+}
+
+.login-theme {
+  position: fixed;
+  top: 16px;
+  right: 16px;
 }
 
 .login-shell {
@@ -579,7 +647,7 @@ h3.login-title.ant-typography {
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--login-card-shadow);
 }
 
 .login-card .ant-form-item {
@@ -595,7 +663,7 @@ h3.login-title.ant-typography {
   padding: 14px;
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--glass-soft);
   backdrop-filter: blur(8px);
 }
 
@@ -851,7 +919,7 @@ h3.login-title.ant-typography {
   border: 2px solid var(--surface);
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 3px rgba(109, 93, 252, 0.2);
+  box-shadow: 0 0 0 3px var(--accent-ring);
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -864,8 +932,8 @@ h3.login-title.ant-typography {
   margin-left: 10px;
   padding: 6px 10px;
   border-radius: 10px;
-  background: var(--fg);
-  color: #fff;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-fg);
   box-shadow: var(--shadow-float);
   font-size: 12px;
   white-space: nowrap;
@@ -877,7 +945,7 @@ h3.login-title.ant-typography {
 }
 
 .trend-tooltip small {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--tooltip-muted);
   font-size: 11px;
 }
 

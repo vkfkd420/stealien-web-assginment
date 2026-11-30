@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { ApiError, isMockMode } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import ThemeToggle from "../components/common/ThemeToggle";
 
 const TEST_ACCOUNTS = [
   { loginId: "admin", role: "관리자", group: "-", license: "전체 조회" },
@@ -45,6 +46,9 @@ export default function LoginPage() {
 
   return (
     <div className="login-page">
+      <div className="login-theme">
+        <ThemeToggle />
+      </div>
       <div className="login-shell">
         <div className="login-head">
           <span className="brand-mark">
