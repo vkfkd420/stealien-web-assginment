@@ -6,6 +6,8 @@ interface AuthState {
   api: ApiClient;
   me: Me | null;
   loading: boolean;
+  /** 로그아웃으로 세션이 끝났는지. 이때는 로그인 후 이전 사용자의 화면으로 돌아가지 않는다. */
+  signedOut: boolean;
   login(loginId: string, password: string): Promise<void>;
   logout(): Promise<void>;
   /** 라이선스·역할 변경 후 조회 가능 앱 등을 다시 읽는다. */
@@ -17,6 +19,7 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ api, children }: { api: ApiClient; children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
+  const [signedOut, setSignedOut] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -38,16 +41,21 @@ export function AuthProvider({ api, children }: { api: ApiClient; children: Reac
     async (loginId: string, password: string) => {
       await api.auth.login(loginId, password);
       await refresh();
+      setSignedOut(false);
     },
     [api, refresh]
   );
 
   const logout = useCallback(async () => {
     await api.auth.logout().catch(() => undefined);
+    setSignedOut(true);
     setMe(null);
   }, [api]);
 
-  const value = useMemo(() => ({ api, me, loading, login, logout, refresh }), [api, me, loading, login, logout, refresh]);
+  const value = useMemo(
+    () => ({ api, me, loading, signedOut, login, logout, refresh }),
+    [api, me, loading, signedOut, login, logout, refresh]
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

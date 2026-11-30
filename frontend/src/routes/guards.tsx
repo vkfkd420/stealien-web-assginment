@@ -6,7 +6,7 @@ import { useAuth } from "../auth/AuthContext";
 
 /** 로그인하지 않았으면 로그인 화면으로 보내고, 로그인 후 원래 주소로 돌아온다. */
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { me, loading } = useAuth();
+  const { me, loading, signedOut } = useAuth();
   const location = useLocation();
   if (loading) {
     return (
@@ -16,7 +16,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     );
   }
   if (!me) {
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+    // 로그아웃 직후에는 다른 사용자가 로그인할 수 있으므로 현재 주소를 기억하지 않는다.
+    return <Navigate to="/login" replace state={signedOut ? undefined : { from: location.pathname + location.search }} />;
   }
   return <>{children}</>;
 }

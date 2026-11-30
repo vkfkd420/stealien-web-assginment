@@ -84,7 +84,13 @@ export default function SearchFilter({ filters, apps, options, onSearch }: Props
             mode="multiple"
             allowClear
             placeholder="전체"
-            options={(options?.detectCodes ?? []).map((code) => ({ value: code, label: detectCodeLabel(code) }))}
+            options={[
+              ...(options?.detectCodes ?? []).map((code) => ({ value: code, label: detectCodeLabel(code) })),
+              // 공유받은 조건의 탐지 유형이 내 조회 범위에 없어도 코드 대신 이름으로 보여준다.
+              ...filters.detectCodes
+                .filter((code) => !options?.detectCodes.includes(code))
+                .map((code) => ({ value: code, label: detectCodeLabel(code) }))
+            ]}
           />
         </Form.Item>
         <Form.Item name="osType" label="OS">
