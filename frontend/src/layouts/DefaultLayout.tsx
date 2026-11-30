@@ -2,19 +2,20 @@ import {
   AppstoreOutlined,
   CloudUploadOutlined,
   DashboardOutlined,
-  DownOutlined,
   LogoutOutlined,
   ReloadOutlined,
   SafetyCertificateFilled,
+  SearchOutlined,
   TeamOutlined,
   UserOutlined
 } from "@ant-design/icons";
 import { App as AntApp, Avatar, Dropdown, Grid, Layout, Menu, Tag, Typography } from "antd";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { isMockMode } from "../api/client";
 import type { Role } from "../api/types";
 import { useAuth, useMe } from "../auth/AuthContext";
+import CommandPalette, { type CommandItem } from "../components/common/CommandPalette";
 import { ROLE_COLOR, ROLE_LABEL } from "../utils/format";
 
 interface MenuItem {
@@ -35,6 +36,8 @@ export const MENU_ITEMS: MenuItem[] = [
   { key: "/users", label: "사용자 관리", shortLabel: "사용자", icon: <UserOutlined />, roles: ["ADMIN", "GROUP_ADMIN"] }
 ];
 
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <div className={compact ? "brand brand-compact" : "brand"}>
@@ -52,8 +55,9 @@ function Brand({ compact = false }: { compact?: boolean }) {
 }
 
 /**
- * 넓은 화면(lg 이상): 왼쪽 사이드바 + 상단 헤더.
- * 좁은 화면: 상단 앱바 + 하단 탭바(모바일 앱 형태).
+ * 넓은 화면(lg 이상): 밝은 사이드바 + 테두리 있는 본문 패널(inset).
+ * 좁은 화면: 상단 앱바 + 떠 있는 하단 탭바(모바일 앱 형태).
+ * 어디서든 Ctrl/⌘ + K 로 빠른 이동 메뉴를 연다.
  */
 export default function DefaultLayout() {
   const { user } = useMe();
@@ -62,8 +66,20 @@ export default function DefaultLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const narrow = !Grid.useBreakpoint().lg;
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const menuItems = MENU_ITEMS.filter((item) => item.roles.includes(user.role));
   const current = MENU_ITEMS.find((item) => location.pathname.startsWith(item.key));
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -83,12 +99,19 @@ export default function DefaultLayout() {
       }
     });
 
-  const initial = user.name.trim().charAt(0) || user.loginId.charAt(0).toUpperCase();
+  const commands: CommandItem[] = [
+    ...menuItems.map((item) => ({ key: item.key, label: item.label, icon: item.icon, group: "이동", run: () => navigate(item.key) })),
+    ...(isMockMode ? [{ key: "reset", label: "mock 데이터 초기화", icon: <ReloadOutlined />, group: "동작", run: handleResetMock }] : []),
+    { key: "logout", label: "로그아웃", icon: <LogoutOutlined />, group: "동작", run: () => void handleLogout() }
+  ];
 
-  const userMenu = (
+  const initial = user.name.trim().charAt(0) || user.loginId.charAt(0).toUpperCase();
+  const roleText = user.groupName ? `${ROLE_LABEL[user.role]} · ${user.groupName}` : ROLE_LABEL[user.role];
+
+  const userMenu = (trigger: ReactNode, placement: "topLeft" | "bottomRight") => (
     <Dropdown
       trigger={["click"]}
-      placement="bottomRight"
+      placement={placement}
       menu={{
         items: [
           {
@@ -111,26 +134,18 @@ export default function DefaultLayout() {
         ]
       }}
     >
-      <button type="button" className="user-chip" aria-label="내 계정 메뉴">
-        <Avatar size={32} className="user-avatar">
-          {initial}
-        </Avatar>
-        {!narrow && (
-          <span className="user-chip-text">
-            <strong>{user.name}</strong>
-            <small>{user.groupName ? `${ROLE_LABEL[user.role]} · ${user.groupName}` : ROLE_LABEL[user.role]}</small>
-          </span>
-        )}
-        {!narrow && <DownOutlined className="user-chip-caret" />}
-      </button>
+      {trigger}
     </Dropdown>
   );
 
-  const mockTag = isMockMode && (
-    <Tag color="purple" className="mock-tag">
-      MOCK
-    </Tag>
+  const avatar = (size: number) => (
+    <Avatar size={size} className="user-avatar">
+      {initial}
+    </Avatar>
   );
+
+  const mockTag = isMockMode && <span className="mock-badge">MOCK</span>;
+  const palette = <CommandPalette open={paletteOpen} items={commands} onClose={() => setPaletteOpen(false)} />;
 
   if (narrow) {
     return (
@@ -141,7 +156,12 @@ export default function DefaultLayout() {
             {current?.label ?? "SecureEvents"}
           </Typography.Text>
           {mockTag}
-          {userMenu}
+          {userMenu(
+            <button type="button" className="icon-button" aria-label="내 계정 메뉴">
+              {avatar(30)}
+            </button>,
+            "bottomRight"
+          )}
         </header>
         <Layout.Content className="app-content">
           <Outlet />
@@ -159,37 +179,57 @@ export default function DefaultLayout() {
             </button>
           ))}
         </nav>
+        {palette}
       </Layout>
     );
   }
 
   return (
-    <Layout className="app-layout">
-      <Layout.Sider width={240} theme="dark" className="app-sider">
-        <Brand />
-        <div className="sider-section-label">메뉴</div>
-        <Menu
-          theme="dark"
-          mode="inline"
-          selectedKeys={current ? [current.key] : []}
-          items={menuItems.map(({ key, label, icon }) => ({ key, label, icon }))}
-          onClick={({ key }) => navigate(key)}
-        />
+    <Layout className="app-layout app-layout-desktop">
+      <Layout.Sider width={248} className="app-sider">
+        <div className="sider-inner">
+          <Brand />
+          <button type="button" className="search-trigger" onClick={() => setPaletteOpen(true)}>
+            <SearchOutlined />
+            <span className="search-trigger-label">빠른 이동</span>
+            <kbd>{IS_MAC ? "⌘" : "Ctrl"} K</kbd>
+          </button>
+          <div className="sider-section-label">메뉴</div>
+          <Menu
+            mode="inline"
+            selectedKeys={current ? [current.key] : []}
+            items={menuItems.map(({ key, label, icon }) => ({ key, label, icon }))}
+            onClick={({ key }) => navigate(key)}
+          />
+          <div className="sider-spacer" />
+          {userMenu(
+            <button type="button" className="sider-user" aria-label="내 계정 메뉴">
+              {avatar(34)}
+              <span className="sider-user-text">
+                <strong>{user.name}</strong>
+                <small>{roleText}</small>
+              </span>
+            </button>,
+            "topLeft"
+          )}
+        </div>
       </Layout.Sider>
-      <Layout>
-        <Layout.Header className="app-header">
-          <div className="app-header-left">
-            <span className="breadcrumb-root">SecureEvents</span>
-            <span className="breadcrumb-sep">/</span>
-            <span className="breadcrumb-current">{current?.label ?? ""}</span>
+      <Layout className="app-main">
+        <div className="app-panel">
+          <header className="app-header">
+            <div className="app-header-left">
+              <span className="breadcrumb-root">SecureEvents</span>
+              <span className="breadcrumb-sep">/</span>
+              <span className="breadcrumb-current">{current?.label ?? ""}</span>
+            </div>
             {mockTag}
-          </div>
-          {userMenu}
-        </Layout.Header>
-        <Layout.Content className="app-content">
-          <Outlet />
-        </Layout.Content>
+          </header>
+          <Layout.Content className="app-content">
+            <Outlet />
+          </Layout.Content>
+        </div>
       </Layout>
+      {palette}
     </Layout>
   );
 }

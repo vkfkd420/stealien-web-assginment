@@ -15,32 +15,49 @@ import UsersPage from "./pages/users/UsersPage";
 import { RequireAuth, RequireRole } from "./routes/guards";
 import "./styles.css";
 
-/** 앱 전체 테마. 색·모서리·여백을 여기서 정하고 styles.css 의 변수와 맞춘다. */
+/**
+ * 앱 전체 테마. 뉴트럴(zinc) 톤에 얇은 테두리를 쓰는 요즘 스타일로 맞추고,
+ * 강조색(바이올렛)은 차트·선택 표시에만 쓴다. styles.css 의 :root 변수와 값을 맞춘다.
+ */
 const THEME: ThemeConfig = {
   token: {
-    colorPrimary: "#4f46e5",
-    colorInfo: "#4f46e5",
-    colorBgLayout: "#f4f6fb",
-    colorTextBase: "#1e2433",
-    borderRadius: 10,
-    borderRadiusLG: 16,
+    colorPrimary: "#18181b",
+    colorInfo: "#6d5dfc",
+    colorLink: "#6d5dfc",
+    colorBgLayout: "#fafafa",
+    colorText: "#09090b",
+    colorTextSecondary: "#71717a",
+    colorTextTertiary: "#a1a1aa",
+    colorBorder: "#e4e4e7",
+    colorBorderSecondary: "#ececf0",
+    borderRadius: 8,
+    borderRadiusLG: 14,
+    controlHeight: 36,
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
-    controlHeight: 36
+    boxShadowSecondary: "0 8px 30px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04)"
   },
   components: {
-    Layout: { siderBg: "#111a33", headerBg: "rgba(255, 255, 255, 0.85)", headerHeight: 64, headerPadding: "0 28px" },
+    Layout: { siderBg: "#fafafa", bodyBg: "#fafafa" },
     Menu: {
-      darkItemBg: "#111a33",
-      darkItemSelectedBg: "#4f46e5",
-      darkItemColor: "rgba(226, 232, 255, 0.7)",
-      darkItemHoverBg: "rgba(255, 255, 255, 0.06)",
-      itemHeight: 44,
-      itemMarginInline: 12,
-      itemBorderRadius: 10
+      itemBg: "transparent",
+      itemColor: "#52525b",
+      itemHoverBg: "#f0f0f2",
+      itemHoverColor: "#09090b",
+      itemSelectedBg: "#ececef",
+      itemSelectedColor: "#09090b",
+      itemActiveBg: "#e8e8eb",
+      itemHeight: 36,
+      itemMarginInline: 10,
+      itemMarginBlock: 2,
+      itemBorderRadius: 8,
+      activeBarBorderWidth: 0
     },
-    Card: { headerFontSize: 15 },
-    Table: { headerBg: "#f7f8fc", headerColor: "#5b6478", rowHoverBg: "#f5f6ff" },
-    Button: { fontWeight: 500, primaryShadow: "0 4px 12px rgba(79, 70, 229, 0.25)" }
+    Card: { headerFontSize: 14, headerHeightSM: 44 },
+    Table: { headerBg: "#fafafa", headerColor: "#71717a", headerSplitColor: "transparent", rowHoverBg: "#fafafa", borderColor: "#f0f0f2" },
+    Button: { primaryShadow: "none", defaultShadow: "none", dangerShadow: "none", fontWeight: 500 },
+    Tag: { defaultBg: "#f4f4f5" },
+    Segmented: { itemSelectedBg: "#ffffff", trackBg: "#f4f4f5" },
+    Modal: { titleFontSize: 16 }
   }
 };
 
