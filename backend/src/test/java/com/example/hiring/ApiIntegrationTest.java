@@ -183,6 +183,10 @@ class ApiIntegrationTest {
 
         mvc.perform(multipart("/api/events/import").file(file(dataset)).session(login("alpha-admin")))
             .andExpect(status().isForbidden());
+
+        // 파일 없이 보내면 서버 오류(500)가 아니라 잘못된 요청(400)이다.
+        mvc.perform(post("/api/events/import").session(admin)).andExpect(status().isBadRequest());
+        mvc.perform(multipart("/api/events/import").session(admin)).andExpect(status().isBadRequest());
     }
 
     @Test
