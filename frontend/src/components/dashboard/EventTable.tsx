@@ -1,4 +1,4 @@
-import { Card, Table, Tag } from "antd";
+import { Card, Empty, Grid, Pagination, Segmented, Spin, Table, Tag } from "antd";
 import type { EventPage, SecurityEvent, SortDirection } from "../../api/types";
 import { detectCodeLabel, formatKst, OS_LABEL } from "../../utils/format";
 
@@ -9,7 +9,71 @@ interface Props {
   onChange(page: number, size: number, sort: SortDirection): void;
 }
 
-export default function EventTable({ data, loading, sort, onChange }: Props) {
+const osTag = (value: string) => <Tag color={value === "ios" ? "geekblue" : "green"}>{OS_LABEL[value] ?? value}</Tag>;
+
+/** 좁은 화면에서는 표 대신 카드 목록으로 보여준다. */
+function EventCards({ data, loading, sort, onChange }: Props) {
+  const events = data?.content ?? [];
+  const page = data?.page ?? 0;
+  const size = data?.size ?? 20;
+  return (
+    <Card
+      size="small"
+      title="이벤트 로그"
+      extra={
+        <Segmented
+          size="small"
+          value={sort}
+          options={[
+            { value: "desc", label: "최신순" },
+            { value: "asc", label: "오래된순" }
+          ]}
+          onChange={(value) => onChange(0, size, value as SortDirection)}
+        />
+      }
+    >
+      <Spin spinning={loading}>
+        {events.length === 0 ? (
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="조건에 맞는 이벤트가 없습니다." />
+        ) : (
+          <ul className="event-cards">
+            {events.map((event: SecurityEvent) => (
+              <li key={event.id} className="event-card">
+                <div className="event-card-top">
+                  <span className="event-card-id">{event.eventId}</span>
+                  <span className="event-card-time">{formatKst(event.occurredAt)}</span>
+                </div>
+                <div className="event-card-app">
+                  <strong>{event.appName}</strong>
+                  {osTag(event.osType)}
+                </div>
+                <div className="event-card-code">{detectCodeLabel(event.detectCode)}</div>
+                <div className="event-card-meta">
+                  <span>{event.device}</span>
+                  <span>v{event.appVersion}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Spin>
+      <Pagination
+        className="event-cards-pagination"
+        simple
+        current={page + 1}
+        pageSize={size}
+        total={data?.totalElements ?? 0}
+        onChange={(next) => onChange(next - 1, size, sort)}
+      />
+    </Card>
+  );
+}
+
+export default function EventTable(props: Props) {
+  const { data, loading, sort, onChange } = props;
+  const wide = Grid.useBreakpoint().md;
+  if (wide === false) return <EventCards {...props} />;
+
   return (
     <Card size="small" title="이벤트 로그">
       <Table<SecurityEvent>
@@ -56,12 +120,7 @@ export default function EventTable({ data, loading, sort, onChange }: Props) {
             )
           },
           { title: "버전", dataIndex: "appVersion", width: 80 },
-          {
-            title: "OS",
-            dataIndex: "osType",
-            width: 90,
-            render: (value: string) => <Tag color={value === "ios" ? "geekblue" : "green"}>{OS_LABEL[value] ?? value}</Tag>
-          },
+          { title: "OS", dataIndex: "osType", width: 90, render: osTag },
           { title: "기기", dataIndex: "device", width: 120 },
           { title: "탐지 유형", dataIndex: "detectCode", width: 170, render: (value: string) => detectCodeLabel(value) }
         ]}

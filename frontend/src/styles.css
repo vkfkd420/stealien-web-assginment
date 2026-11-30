@@ -10,7 +10,8 @@ body,
 }
 
 body {
-  background: #f4f6fa;
+  background: #f4f6fb;
+  color: #1e2433;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
@@ -27,68 +28,283 @@ body {
 }
 
 .app-sider {
-  border-right: 1px solid #e8ebf2;
-}
-
-/* 좁은 화면에서 사이드바가 접히면(너비 0) 로고·메뉴가 본문 위로 넘치지 않게 하고,
-   메뉴 열기 버튼은 헤더 안쪽에 둔다. */
-.app-sider.ant-layout-sider-zero-width .ant-layout-sider-children {
-  overflow: hidden;
-}
-
-.app-sider.ant-layout-sider-below {
-  position: fixed;
+  position: sticky !important;
   top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 100;
+  height: 100vh;
+  overflow: auto;
 }
 
-.app-sider .ant-layout-sider-zero-width-trigger {
-  top: 12px;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 22px 18px;
 }
 
-.app-sider.ant-layout-sider-below + .ant-layout .app-header {
-  padding-left: 64px;
+.brand-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  font-size: 20px;
+  color: #fff;
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 45%, #06b6d4 100%);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
 }
 
-.app-logo {
-  padding: 20px 24px;
-  font-weight: 700;
-  font-size: 15px;
-  color: #1f4fd1;
+.brand-compact {
+  padding: 0;
+}
+
+.brand-compact .brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 17px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.brand-text strong {
+  color: #fff;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+
+.brand-text small {
+  color: rgba(226, 232, 255, 0.55);
+  font-size: 12px;
+}
+
+.sider-section-label {
+  padding: 12px 28px 8px;
+  color: rgba(226, 232, 255, 0.4);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 
 .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 24px;
-  background: #fff;
-  border-bottom: 1px solid #e8ebf2;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  backdrop-filter: blur(10px);
 }
 
-.app-header-left,
-.app-header-right {
+.app-header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.breadcrumb-root,
+.breadcrumb-sep {
+  color: #8a93a8;
+}
+
+.breadcrumb-current {
+  font-weight: 600;
+  color: #1e2433;
+}
+
+.mock-tag {
+  margin-inline-start: 8px;
+  margin-inline-end: 0;
+  font-weight: 600;
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.user-chip:hover {
+  background: #fff;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.user-avatar {
+  background: linear-gradient(135deg, #6366f1, #06b6d4);
+  font-weight: 600;
+}
+
+.user-chip-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+}
+
+.user-chip-text strong {
+  font-size: 13px;
+  color: #1e2433;
+}
+
+.user-chip-text small {
+  font-size: 11px;
+  color: #8a93a8;
+}
+
+.user-chip-caret {
+  font-size: 10px;
+  color: #8a93a8;
+}
+
+.user-menu-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+  color: #1e2433;
+  cursor: default;
+}
+
+.user-menu-profile > span {
+  color: #8a93a8;
+  font-size: 12px;
+}
+
+.user-menu-profile .ant-tag {
+  margin-top: 6px;
 }
 
 .app-content {
-  padding: 24px;
+  padding: 28px;
+}
+
+/* 모바일: 상단 앱바 + 하단 탭바 */
+.mobile-appbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 12px 0 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  backdrop-filter: blur(10px);
+}
+
+.mobile-appbar-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mobile-appbar .mock-tag {
+  margin: 0;
+}
+
+.mobile-appbar .user-chip {
+  padding: 2px;
+}
+
+.app-layout-mobile .app-content {
+  padding: 16px 16px calc(84px + env(safe-area-inset-bottom));
+}
+
+/* 앱바에 화면 이름이 있으므로 본문 제목은 숨긴다(버튼 등 나머지는 그대로). */
+.app-layout-mobile .page h4.ant-typography {
+  display: none;
+}
+
+.mobile-tabbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+  backdrop-filter: blur(10px);
+}
+
+.tab-item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #8a93a8;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.tab-label {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.tab-item.active {
+  color: #4f46e5;
 }
 
 .page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   max-width: 1400px;
+  margin: 0 auto;
 }
 
-.page h4 {
+.page h4.ant-typography {
   margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* 카드: 테두리 대신 옅은 그림자로 띄운다. */
+.app-content .ant-card {
+  border: 0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.app-content .ant-card-head {
+  border-bottom-color: rgba(15, 23, 42, 0.06);
+}
+
+.app-content .ant-table-wrapper .ant-table {
+  border-radius: 12px;
 }
 
 .page-header {
@@ -108,18 +324,166 @@ body {
 
 /* login */
 .login-page {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   min-height: 100vh;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 24px;
+  background: #fff;
 }
 
-.login-card {
+.login-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 56px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.55), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.45), transparent 50%),
+    #111a33;
+}
+
+.login-hero-inner {
+  max-width: 480px;
+}
+
+.login-hero .brand {
+  padding: 0;
+}
+
+.login-hero h1 {
+  margin: 48px 0 28px;
+  font-size: 36px;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+
+.login-features {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: rgba(226, 232, 255, 0.85);
+  font-size: 15px;
+}
+
+.login-features .anticon {
+  margin-right: 8px;
+  color: #67e8f9;
+}
+
+.login-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px;
+}
+
+.login-form-wrap {
   width: 100%;
-  max-width: 560px;
+  max-width: 420px;
+}
+
+h3.login-title.ant-typography {
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.test-accounts {
+  margin-top: 28px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #f6f7fc;
+}
+
+.test-accounts-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.test-accounts-head span {
+  color: #8a93a8;
+  font-size: 12px;
+}
+
+.test-accounts-head code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #fff;
+  color: #4f46e5;
+}
+
+.test-accounts ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.test-accounts button {
+  display: grid;
+  grid-template-columns: 104px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.test-accounts button:hover {
+  background: #fff;
+}
+
+.test-accounts .ant-tag {
+  margin: 0;
+}
+
+.test-account-id {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.test-account-desc {
+  overflow: hidden;
+  color: #8a93a8;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 991px) {
+  .login-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .login-hero {
+    padding: 28px 20px 32px;
+  }
+
+  .login-hero h1 {
+    margin: 20px 0 0;
+    font-size: 22px;
+  }
+
+  .login-features {
+    display: none;
+  }
+
+  .login-panel {
+    align-items: flex-start;
+    padding: 28px 20px 40px;
+  }
 }
 
 /* dashboard */
@@ -127,6 +491,21 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   column-gap: 16px;
+}
+
+.filter-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 접힌 상태에서도 폼은 그대로 두고(입력값 유지) 본문만 숨긴다. */
+.filter-card.collapsed .ant-card-body {
+  display: none;
+}
+
+.filter-card.collapsed .ant-card-head {
+  border-bottom: 0;
 }
 
 .filter-grid .ant-form-item {
@@ -142,15 +521,111 @@ body {
   grid-column: -2 / -1;
 }
 
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.kpi-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  font-size: 22px;
+}
+
+.kpi-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kpi-label {
+  color: #8a93a8;
+  font-size: 13px;
+}
+
+.kpi-value {
+  color: #1e2433;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-value small {
+  margin-left: 2px;
+  color: #8a93a8;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.kpi-hint {
+  color: #8a93a8;
+  font-size: 12px;
+}
+
+.kpi-indigo .kpi-icon { color: #4f46e5; background: #eef0ff; }
+.kpi-cyan .kpi-icon { color: #0891b2; background: #e6f8fc; }
+.kpi-amber .kpi-icon { color: #d97706; background: #fff4e2; }
+.kpi-emerald .kpi-icon { color: #059669; background: #e5f8f1; }
+
 .summary-grid {
   display: grid;
-  grid-template-columns: minmax(180px, 0.6fr) repeat(3, minmax(240px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
 @media (max-width: 1200px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .kpi-grid {
+    gap: 12px;
+  }
+
+  .kpi-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .kpi-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    font-size: 18px;
+  }
+
+  .kpi-value {
+    font-size: 22px;
+  }
+
+  .summary-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -166,9 +641,9 @@ body {
   display: grid;
   grid-template-columns: minmax(120px, 1.5fr) 1fr 32px;
   align-items: center;
-  gap: 8px;
-  padding: 3px 0;
-  font-size: 12px;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 13px;
 }
 
 .bar-label {
@@ -179,21 +654,88 @@ body {
 
 .bar-track {
   height: 8px;
-  border-radius: 4px;
-  background: #eef1f7;
+  border-radius: 999px;
+  background: #eef0f6;
   overflow: hidden;
 }
 
 .bar-fill {
   display: block;
   height: 100%;
-  border-radius: 4px;
-  background: #1f4fd1;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #818cf8, #4f46e5);
 }
 
 .bar-count {
+  color: #5b6478;
+  font-weight: 600;
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* 모바일 이벤트 카드 목록 */
+.event-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 14px;
+  background: #fbfbfe;
+}
+
+.event-card-top,
+.event-card-app,
+.event-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.event-card-id {
+  color: #4f46e5;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.event-card-time,
+.event-card-meta {
+  color: #8a93a8;
+  font-size: 12px;
+}
+
+.event-card-app strong {
+  font-size: 15px;
+}
+
+.event-card-app .ant-tag {
+  margin: 0;
+}
+
+.event-card-code {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eef0ff;
+  color: #4338ca;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.event-cards-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
 }
 
 .saved-query-bar {
@@ -218,12 +760,6 @@ body {
   padding-left: 20px;
   color: rgba(0, 0, 0, 0.55);
   line-height: 1.8;
-}
-
-@media (max-width: 576px) {
-  .hide-on-mobile {
-    display: none;
-  }
 }
 
 /* utilities */

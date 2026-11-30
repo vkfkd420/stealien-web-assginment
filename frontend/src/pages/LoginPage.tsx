@@ -1,5 +1,5 @@
-import { LockOutlined, UserOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Form, Input, Table, Typography } from "antd";
+import { CheckCircleFilled, LockOutlined, SafetyCertificateFilled, UserOutlined } from "@ant-design/icons";
+import { Alert, Button, Form, Input, Tag, Typography } from "antd";
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { ApiError, isMockMode } from "../api/client";
@@ -15,6 +15,14 @@ const TEST_ACCOUNTS = [
   { loginId: "bravo-user2", role: "일반", group: "Bravo", license: "(없음)" }
 ];
 const TEST_PASSWORD = "Passw0rd!";
+
+const ROLE_TAG_COLOR: Record<string, string> = { 관리자: "red", 그룹관리자: "blue", 일반: "default" };
+
+const FEATURES = [
+  "역할·그룹·앱 라이선스에 따라 볼 수 있는 이벤트만 조회",
+  "JSONL 이벤트 수집과 줄 단위 검증, 중복 수집 방지",
+  "조회 조건 저장과 그룹 내 공유, 링크로 같은 조건 열기"
+];
 
 export default function LoginPage() {
   const { me, login } = useAuth();
@@ -42,44 +50,77 @@ export default function LoginPage() {
 
   return (
     <div className="login-page">
-      <Card className="login-card">
-        <Typography.Title level={3}>앱 보안 이벤트 관리</Typography.Title>
-        <Typography.Paragraph type="secondary">
-          {isMockMode ? "MOCK 모드: 브라우저 메모리 데이터로 동작합니다." : "로그인 후 이용할 수 있습니다."}
-        </Typography.Paragraph>
-        {error && <Alert type="error" title={error} showIcon className="mb-16" />}
-        <Form form={form} layout="vertical" onFinish={handleSubmit} requiredMark={false}>
-          <Form.Item name="loginId" label="아이디" rules={[{ required: true, message: "아이디를 입력해 주세요." }]}>
-            <Input prefix={<UserOutlined />} autoComplete="username" autoFocus />
-          </Form.Item>
-          <Form.Item name="password" label="비밀번호" rules={[{ required: true, message: "비밀번호를 입력해 주세요." }]}>
-            <Input.Password prefix={<LockOutlined />} autoComplete="current-password" />
-          </Form.Item>
-          <Button type="primary" htmlType="submit" block loading={submitting}>
-            로그인
-          </Button>
-        </Form>
-      </Card>
+      <section className="login-hero">
+        <div className="login-hero-inner">
+          <div className="brand">
+            <span className="brand-mark">
+              <SafetyCertificateFilled />
+            </span>
+            <span className="brand-text">
+              <strong>SecureEvents</strong>
+              <small>앱 보안 이벤트 관리</small>
+            </span>
+          </div>
+          <h1>
+            앱에서 탐지된 보안 이벤트를
+            <br />
+            권한에 맞게 한눈에.
+          </h1>
+          <ul className="login-features">
+            {FEATURES.map((feature) => (
+              <li key={feature}>
+                <CheckCircleFilled /> {feature}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-      <Card className="login-card" title={`테스트 계정 (비밀번호: ${TEST_PASSWORD})`} size="small">
-        <Table
-          size="small"
-          rowKey="loginId"
-          pagination={false}
-          dataSource={TEST_ACCOUNTS}
-          onRow={(record) => ({
-            onClick: () => form.setFieldsValue({ loginId: record.loginId, password: TEST_PASSWORD }),
-            className: "clickable"
-          })}
-          columns={[
-            { title: "아이디", dataIndex: "loginId" },
-            { title: "역할", dataIndex: "role" },
-            { title: "그룹", dataIndex: "group" },
-            { title: "조회 가능 앱", dataIndex: "license" }
-          ]}
-        />
-        <Typography.Text type="secondary">행을 누르면 아이디와 비밀번호가 입력됩니다.</Typography.Text>
-      </Card>
+      <section className="login-panel">
+        <div className="login-form-wrap">
+          <Typography.Title level={3} className="login-title">
+            로그인
+          </Typography.Title>
+          <Typography.Paragraph type="secondary">
+            {isMockMode ? "MOCK 모드: 브라우저에 저장한 mock 데이터로 동작합니다." : "계정으로 로그인해 주세요."}
+          </Typography.Paragraph>
+          {error && <Alert type="error" title={error} showIcon className="mb-16" />}
+          <Form form={form} layout="vertical" onFinish={handleSubmit} requiredMark={false} size="large">
+            <Form.Item name="loginId" label="아이디" rules={[{ required: true, message: "아이디를 입력해 주세요." }]}>
+              <Input prefix={<UserOutlined />} autoComplete="username" autoFocus />
+            </Form.Item>
+            <Form.Item name="password" label="비밀번호" rules={[{ required: true, message: "비밀번호를 입력해 주세요." }]}>
+              <Input.Password prefix={<LockOutlined />} autoComplete="current-password" />
+            </Form.Item>
+            <Button type="primary" htmlType="submit" block loading={submitting}>
+              로그인
+            </Button>
+          </Form>
+
+          <div className="test-accounts">
+            <div className="test-accounts-head">
+              <strong>테스트 계정</strong>
+              <span>
+                비밀번호 <code>{TEST_PASSWORD}</code> · 누르면 입력됩니다
+              </span>
+            </div>
+            <ul>
+              {TEST_ACCOUNTS.map((account) => (
+                <li key={account.loginId}>
+                  <button type="button" onClick={() => form.setFieldsValue({ loginId: account.loginId, password: TEST_PASSWORD })}>
+                    <span className="test-account-id">{account.loginId}</span>
+                    <Tag color={ROLE_TAG_COLOR[account.role]}>{account.role}</Tag>
+                    <span className="test-account-desc">
+                      {account.group !== "-" ? `${account.group} · ` : ""}
+                      {account.license}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

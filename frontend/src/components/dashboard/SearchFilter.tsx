@@ -1,7 +1,7 @@
-import { ReloadOutlined, SearchOutlined } from "@ant-design/icons";
-import { Button, Card, DatePicker, Form, Input, Select } from "antd";
+import { DownOutlined, FilterOutlined, ReloadOutlined, SearchOutlined, UpOutlined } from "@ant-design/icons";
+import { Badge, Button, Card, DatePicker, Form, Grid, Input, Select } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { App, EventOptions } from "../../api/types";
 import { EMPTY_FILTERS, type DashboardFilters } from "../../utils/conditions";
 import { detectCodeLabel, OS_LABEL } from "../../utils/format";
@@ -37,8 +37,25 @@ function toFormValues(filters: DashboardFilters): FormValues {
   };
 }
 
+/** 적용 중인 조건 개수(모바일에서 접힌 필터에 표시) */
+function countActive(filters: DashboardFilters): number {
+  return [
+    filters.dateFrom || filters.dateTo,
+    filters.appIds.length,
+    filters.osType,
+    filters.appVersion,
+    filters.detectCodes.length,
+    filters.device,
+    filters.keyword
+  ].filter(Boolean).length;
+}
+
 export default function SearchFilter({ filters, apps, options, onSearch }: Props) {
   const [form] = Form.useForm<FormValues>();
+  // 좁은 화면에서는 조건 영역을 접어 두고 필요할 때 펼친다.
+  const narrow = Grid.useBreakpoint().md === false;
+  const [open, setOpen] = useState(false);
+  const activeCount = countActive(filters);
 
   // URL 이나 저장된 조건으로 필터가 바뀌면 폼에도 반영한다.
   useEffect(() => {
@@ -56,10 +73,26 @@ export default function SearchFilter({ filters, apps, options, onSearch }: Props
       device: values.device,
       keyword: values.keyword
     });
+    setOpen(false);
   };
 
   return (
-    <Card size="small" title="조회 조건">
+    <Card
+      size="small"
+      title={
+        <span className="filter-title">
+          <FilterOutlined /> 조회 조건 {activeCount > 0 && <Badge count={activeCount} color="#4f46e5" />}
+        </span>
+      }
+      extra={
+        narrow && (
+          <Button type="text" size="small" onClick={() => setOpen(!open)} icon={open ? <UpOutlined /> : <DownOutlined />}>
+            {open ? "접기" : "펼치기"}
+          </Button>
+        )
+      }
+      className={narrow && !open ? "filter-card collapsed" : "filter-card"}
+    >
       <Form form={form} layout="vertical" onFinish={handleFinish} initialValues={toFormValues(filters)} className="filter-grid">
         <Form.Item name="range" label="발생 기간 (KST)">
           <DatePicker.RangePicker allowEmpty={[true, true]} className="w-full" />

@@ -47,7 +47,7 @@ frontend/src/
     mock/mockApi.ts     # ApiClient mock 구현
   auth/AuthContext.tsx  # 로그인 사용자(me), login/logout/refresh
   routes/guards.tsx     # RequireAuth, RequireRole
-  layouts/DefaultLayout.tsx
+  layouts/DefaultLayout.tsx  # 넓은 화면: 사이드바+헤더 / 좁은 화면(lg 미만): 상단 앱바+하단 탭바
   pages/{dashboard,apps,collect,groups,users}/ , pages/LoginPage.tsx
   components/{dashboard,common}/
   hooks/useApiError.ts  # 401 → 로그인 화면, 그 외 서버 메시지 표시
