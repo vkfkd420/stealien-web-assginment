@@ -97,6 +97,7 @@ export default function AppsPage() {
           rowKey="id"
           size="small"
           loading={loading}
+          scroll={{ x: "max-content" }}
           dataSource={apps}
           pagination={false}
           columns={[

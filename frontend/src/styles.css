@@ -30,6 +30,28 @@ body {
   border-right: 1px solid #e8ebf2;
 }
 
+/* 좁은 화면에서 사이드바가 접히면(너비 0) 로고·메뉴가 본문 위로 넘치지 않게 하고,
+   메뉴 열기 버튼은 헤더 안쪽에 둔다. */
+.app-sider.ant-layout-sider-zero-width .ant-layout-sider-children {
+  overflow: hidden;
+}
+
+.app-sider.ant-layout-sider-below {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+}
+
+.app-sider .ant-layout-sider-zero-width-trigger {
+  top: 12px;
+}
+
+.app-sider.ant-layout-sider-below + .ant-layout .app-header {
+  padding-left: 64px;
+}
+
 .app-logo {
   padding: 20px 24px;
   font-weight: 700;
@@ -196,6 +218,12 @@ body {
   padding-left: 20px;
   color: rgba(0, 0, 0, 0.55);
   line-height: 1.8;
+}
+
+@media (max-width: 576px) {
+  .hide-on-mobile {
+    display: none;
+  }
 }
 
 /* utilities */

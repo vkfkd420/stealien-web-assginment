@@ -6,8 +6,8 @@ import {
   TeamOutlined,
   UserOutlined
 } from "@ant-design/icons";
-import { Button, Layout, Menu, Popconfirm, Tag, Typography } from "antd";
-import type { ReactNode } from "react";
+import { Button, Grid, Layout, Menu, Popconfirm, Tag, Typography } from "antd";
+import { useState, type ReactNode } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { isMockMode } from "../api/client";
 import type { Role } from "../api/types";
@@ -36,6 +36,9 @@ export default function DefaultLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const selected = MENU_ITEMS.find((item) => location.pathname.startsWith(item.key))?.key;
+  // 좁은 화면(lg 미만)에서는 메뉴가 본문 위에 겹쳐 열리므로, 메뉴를 고르면 닫는다.
+  const [collapsed, setCollapsed] = useState(false);
+  const narrow = !Grid.useBreakpoint().lg;
 
   const handleResetMock = async () => {
     const { resetMockData } = await import("../api/mock/mockApi");
@@ -45,13 +48,24 @@ export default function DefaultLayout() {
 
   return (
     <Layout className="app-layout">
-      <Layout.Sider breakpoint="lg" collapsedWidth={0} width={220} theme="light" className="app-sider">
+      <Layout.Sider
+        breakpoint="lg"
+        collapsedWidth={0}
+        width={220}
+        theme="light"
+        className="app-sider"
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+      >
         <div className="app-logo">App Security Events</div>
         <Menu
           mode="inline"
           selectedKeys={selected ? [selected] : []}
           items={MENU_ITEMS.filter((item) => item.roles.includes(user.role)).map(({ key, label, icon }) => ({ key, label, icon }))}
-          onClick={({ key }) => navigate(key)}
+          onClick={({ key }) => {
+            navigate(key);
+            if (narrow) setCollapsed(true);
+          }}
         />
       </Layout.Sider>
       <Layout>
@@ -67,8 +81,12 @@ export default function DefaultLayout() {
           </div>
           <div className="app-header-right">
             <Tag color={ROLE_COLOR[user.role]}>{ROLE_LABEL[user.role]}</Tag>
-            {user.groupName && <Typography.Text type="secondary">{user.groupName}</Typography.Text>}
-            <Typography.Text strong>
+            {user.groupName && (
+              <Typography.Text type="secondary" className="hide-on-mobile">
+                {user.groupName}
+              </Typography.Text>
+            )}
+            <Typography.Text strong className="hide-on-mobile">
               {user.name} ({user.loginId})
             </Typography.Text>
             <Button
@@ -78,7 +96,7 @@ export default function DefaultLayout() {
                 navigate("/login", { replace: true });
               }}
             >
-              로그아웃
+              <span className="hide-on-mobile">로그아웃</span>
             </Button>
           </div>
         </Layout.Header>
