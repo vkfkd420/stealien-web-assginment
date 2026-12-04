@@ -1,4 +1,5 @@
 import { Empty } from "antd";
+import dayjs from "dayjs";
 import { useId, useState } from "react";
 import type { CountItem } from "../../api/types";
 
@@ -48,79 +49,111 @@ function smoothPath(xs: number[], ys: number[]): string {
 }
 
 /**
- * 외부 차트 라이브러리 없이 SVG 로 그리는 일자별 영역 차트.
- * 그래프는 가로로 늘려 그리고(preserveAspectRatio="none"), 글자·점·툴팁은 HTML 로 올려 비율이 깨지지 않게 한다.
+ * 외부 차트 라이브러리 없이 그리는 일자별 추이.
+ * 기본은 막대 그래프(BarTrend), sparkline 이면 지표 카드 안의 작은 SVG 추세선이다.
  */
-export default function TrendChart({ items, height = 220, sparkline = false }: Props) {
+export default function TrendChart({ items, height = 200, sparkline = false }: Props) {
   // useId 값에는 콜론 같은 문자가 섞일 수 있어 url(#id) 참조에 안전한 문자만 남긴다.
   const gradientId = `trend-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const [hover, setHover] = useState<number | null>(null);
 
   if (!items.length) {
     return sparkline ? null : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="데이터 없음" />;
   }
+  if (!sparkline) return <BarTrend items={items} height={height} />;
 
   // 점이 하나면 선을 그릴 수 없으므로 같은 값을 양 끝에 둔다.
   const points = items.length === 1 ? [items[0], items[0]] : items;
   const max = Math.max(...points.map((p) => p.count), 1);
-  const top = sparkline ? 4 : 12;
+  const top = 4;
   const xs = points.map((_, i) => (i / (points.length - 1)) * 100);
   const ys = points.map((p) => top + (1 - p.count / max) * (height - top - 2));
   const line = smoothPath(xs, ys);
   const area = `${line} L100,${height} L0,${height} Z`;
 
-  const svg = (
-    <svg className="trend-svg" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" style={sparkline ? { height } : undefined} aria-hidden>
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style={{ stopColor: "var(--accent)" }} stopOpacity={sparkline ? 0.22 : 0.28} />
-          <stop offset="100%" style={{ stopColor: "var(--accent)" }} stopOpacity={0} />
-        </linearGradient>
-      </defs>
-      {!sparkline &&
-        [0.25, 0.5, 0.75].map((r) => (
-          <line key={r} x1="0" x2="100" y1={top + r * (height - top)} y2={top + r * (height - top)} className="trend-grid" vectorEffect="non-scaling-stroke" />
-        ))}
-      <path d={area} fill={`url(#${gradientId})`} />
-      <path d={line} className="trend-line" vectorEffect="non-scaling-stroke" />
-    </svg>
+  // 가로로 늘려 그리되(preserveAspectRatio="none") 선 두께는 유지한다.
+  return (
+    <div className="trend sparkline">
+      <svg className="trend-svg" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" style={{ height }} aria-hidden>
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" style={{ stopColor: "var(--accent)" }} stopOpacity={0.18} />
+            <stop offset="100%" style={{ stopColor: "var(--accent)" }} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <path d={area} fill={`url(#${gradientId})`} />
+        <path d={line} className="trend-line" vectorEffect="non-scaling-stroke" />
+      </svg>
+    </div>
   );
+}
 
-  if (sparkline) return <div className="trend sparkline">{svg}</div>;
+/** 시작일부터 마지막 날까지 이벤트가 없는 날도 0 으로 채워 시간 축을 고르게 만든다. */
+function fillDays(items: CountItem[]): CountItem[] {
+  const byKey = new Map(items.map((item) => [item.key, item.count]));
+  const result: CountItem[] = [];
+  let day = dayjs(items[0].key);
+  const last = dayjs(items[items.length - 1].key);
+  // 조회 기간이 아주 길어도 화면이 깨지지 않게 최대 400일까지만 채운다.
+  while (!day.isAfter(last) && result.length < 400) {
+    const key = day.format("YYYY-MM-DD");
+    result.push({ key, count: byKey.get(key) ?? 0 });
+    day = day.add(1, "day");
+  }
+  return result;
+}
 
-  const hovered = hover === null ? null : items[hover];
-  const hoverX = hover === null ? 0 : items.length === 1 ? 50 : xs[hover];
-  const hoverY = hover === null ? 0 : items.length === 1 ? ys[0] : ys[hover];
+/** 위쪽으로 보기 좋은 눈금 최댓값(1·2·5 단위). */
+function niceMax(value: number): number {
+  if (value <= 4) return Math.max(value, 1);
+  const pow = 10 ** Math.floor(Math.log10(value));
+  const step = [1, 2, 2.5, 5, 10].find((m) => m * pow >= value) ?? 10;
+  return step * pow;
+}
+
+/**
+ * 일자별 막대 그래프(Cloudflare Security Events 의 시간대별 막대).
+ * 막대는 HTML 로 그려 둥근 모서리와 마우스 강조가 비율과 상관없이 유지된다.
+ */
+function BarTrend({ items, height }: { items: CountItem[]; height: number }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const days = fillDays(items);
+  const max = niceMax(Math.max(...days.map((d) => d.count)));
+  const ticks = [max, max / 2, 0];
+  // 날짜 글자가 겹치지 않게 최대 8개 정도만 표시한다.
+  const labelEvery = Math.max(1, Math.ceil(days.length / 8));
+  const hovered = hover === null ? null : days[hover];
 
   return (
-    <div className="trend">
-      <div
-        className="trend-plot"
-        style={{ minHeight: height }}
-        onMouseLeave={() => setHover(null)}
-        onMouseMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
-          setHover(Math.round(ratio * (items.length - 1)));
-        }}
-      >
-        <span className="trend-max">{max}</span>
-        {svg}
-        {hovered && (
-          <>
-            <span className="trend-cursor" style={{ left: `${hoverX}%` }} />
-            <span className="trend-dot" style={{ left: `${hoverX}%`, top: `${(hoverY / height) * 100}%` }} />
-            <span className={hoverX > 70 ? "trend-tooltip left" : "trend-tooltip"} style={{ left: `${hoverX}%` }}>
-              <small>{hovered.key}</small>
-              <strong>{hovered.count}건</strong>
+    <div className="bars">
+      <div className="bars-plot" style={{ height }}>
+        <div className="bars-grid" aria-hidden>
+          {ticks.map((tick) => (
+            <span key={tick} className="bars-grid-line">
+              <em>{Number.isInteger(tick) ? tick : tick.toFixed(1)}</em>
             </span>
-          </>
+          ))}
+        </div>
+        <div className="bars-cols" onMouseLeave={() => setHover(null)}>
+          {days.map((day, i) => (
+            <div key={day.key} className={hover === i ? "bars-col active" : "bars-col"} onMouseEnter={() => setHover(i)}>
+              <span className="bars-bar" style={{ height: `${(day.count / max) * 100}%` }} />
+            </div>
+          ))}
+        </div>
+        {hovered && hover !== null && (
+          <span
+            className={hover / days.length > 0.7 ? "bars-tooltip left" : "bars-tooltip"}
+            style={{ left: `${((hover + 0.5) / days.length) * 100}%` }}
+          >
+            <small>{hovered.key}</small>
+            <strong>{hovered.count}건</strong>
+          </span>
         )}
       </div>
-      <div className="trend-axis">
-        <span>{shortDate(items[0].key)}</span>
-        {items.length > 2 && <span>{shortDate(items[Math.floor((items.length - 1) / 2)].key)}</span>}
-        {items.length > 1 && <span>{shortDate(items[items.length - 1].key)}</span>}
+      <div className="bars-axis">
+        {days.map((day, i) => (
+          <span key={day.key}>{i % labelEvery === 0 || i === days.length - 1 ? shortDate(day.key) : ""}</span>
+        ))}
       </div>
     </div>
   );

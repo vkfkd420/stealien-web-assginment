@@ -1,74 +1,83 @@
 /*
- * 디자인 토큰. App.tsx 의 antd THEME 과 값을 맞춘다.
- * 뉴트럴(zinc) 톤 + 얇은 테두리, 강조색(바이올렛)은 차트와 선택 표시에만 쓴다.
+ * 디자인 토큰. theme/ThemeMode.tsx 의 antd 테마와 값을 맞춘다.
+ * Stripe 대시보드 톤: 남색이 섞인 무채색 글자 + 인디고(#635bff) 강조, 흰 본문 + 옅은 회색 사이드바.
  */
 :root {
-  --bg: #fafafa;
+  --bg: #f8f9fb;
   --surface: #ffffff;
-  --surface-muted: #f4f4f5;
-  --border: #e9e9ec;
-  --border-strong: #dcdce0;
-  --fg: #09090b;
-  --fg-soft: #3f3f46;
-  --muted: #71717a;
-  --subtle: #a1a1aa;
-  --accent: #6d5dfc;
-  --accent-strong: #5b4bea;
-  --accent-soft: #f1efff;
-  --radius: 14px;
-  --radius-sm: 10px;
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.05);
-  --brand-bg: linear-gradient(145deg, #27272a, #09090b);
+  --surface-muted: #f3f4f7;
+  --border: #ebeef1;
+  --border-strong: #d5dbe1;
+  --fg: #1a1b25;
+  --fg-soft: #414552;
+  --muted: #687385;
+  --subtle: #a3acb9;
+  --accent: #635bff;
+  --accent-strong: #533afd;
+  --accent-soft: #eeedff;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-xs: 0 1px 1px rgba(0, 0, 0, 0.03);
+  --shadow-card: 0 1px 2px rgba(50, 50, 93, 0.05);
+  --shadow-float: 0 15px 35px rgba(50, 50, 93, 0.1), 0 5px 15px rgba(0, 0, 0, 0.07);
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --os-ios: #0570de;
+  --os-aos: #15be53;
+  --brand-bg: linear-gradient(145deg, #7a73ff, #533afd);
   --brand-fg: #ffffff;
-  --avatar-bg: linear-gradient(145deg, #8b7dff, #6d5dfc);
-  --glass: rgba(255, 255, 255, 0.82);
-  --glass-bg: rgba(250, 250, 250, 0.82);
-  --glass-strong: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(0, 0, 0, 0.06);
+  --avatar-bg: linear-gradient(145deg, #80e9ff, #635bff);
+  --glass: rgba(255, 255, 255, 0.86);
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  --glass-strong: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(26, 27, 37, 0.06);
   --glass-soft: rgba(255, 255, 255, 0.7);
-  --mock-border: #e4defe;
-  --accent-ring: rgba(109, 93, 252, 0.2);
-  --tooltip-bg: #09090b;
+  --mock-border: #dcd9ff;
+  --accent-ring: rgba(99, 91, 255, 0.2);
+  --tooltip-bg: #1a1b25;
   --tooltip-fg: #ffffff;
   --tooltip-muted: rgba(255, 255, 255, 0.6);
-  --login-glow: rgba(109, 93, 252, 0.16);
-  --login-dot: rgba(0, 0, 0, 0.07);
+  --login-glow: rgba(99, 91, 255, 0.14);
+  --login-dot: rgba(26, 27, 37, 0.06);
   --login-card-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+  --panel: #ffffff;
 }
 
 /* 다크 테마: ThemeModeProvider 가 html 에 data-theme="dark" 를 붙인다. */
 :root[data-theme="dark"] {
-  --bg: #09090b;
-  --surface: #111113;
-  --surface-muted: #1c1c1f;
-  --border: #232326;
-  --border-strong: #3a3a40;
-  --fg: #fafafa;
-  --fg-soft: #d4d4d8;
-  --muted: #a1a1aa;
-  --subtle: #71717a;
-  --accent: #8b7dff;
-  --accent-strong: #a397ff;
-  --accent-soft: rgba(139, 125, 255, 0.14);
+  --bg: #0c0e14;
+  --surface: #12151d;
+  --surface-muted: #1c2130;
+  --border: #1f2431;
+  --border-strong: #2f3647;
+  --fg: #f2f4f7;
+  --fg-soft: #c9cfd9;
+  --muted: #9aa3b2;
+  --subtle: #6c7586;
+  --accent: #8a84ff;
+  --accent-strong: #b3aeff;
+  --accent-soft: rgba(122, 115, 255, 0.14);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --os-ios: #5aa9ff;
+  --os-aos: #4ade80;
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --brand-bg: linear-gradient(145deg, #fafafa, #d4d4d8);
-  --brand-fg: #09090b;
-  --avatar-bg: linear-gradient(145deg, #a397ff, #7c6cff);
-  --glass: rgba(17, 17, 19, 0.78);
-  --glass-bg: rgba(9, 9, 11, 0.78);
-  --glass-strong: rgba(24, 24, 27, 0.82);
+  --brand-bg: linear-gradient(145deg, #7a73ff, #533afd);
+  --brand-fg: #ffffff;
+  --avatar-bg: linear-gradient(145deg, #80e9ff, #7a73ff);
+  --glass: rgba(18, 21, 29, 0.82);
+  --glass-bg: rgba(12, 14, 20, 0.82);
+  --glass-strong: rgba(24, 28, 38, 0.86);
   --glass-border: rgba(255, 255, 255, 0.08);
   --glass-soft: rgba(17, 17, 19, 0.7);
-  --mock-border: rgba(139, 125, 255, 0.35);
-  --accent-ring: rgba(139, 125, 255, 0.28);
-  --tooltip-bg: #fafafa;
-  --tooltip-fg: #09090b;
-  --tooltip-muted: rgba(9, 9, 11, 0.55);
-  --login-glow: rgba(139, 125, 255, 0.22);
+  --mock-border: rgba(122, 115, 255, 0.35);
+  --accent-ring: rgba(122, 115, 255, 0.28);
+  --tooltip-bg: #f2f4f7;
+  --tooltip-fg: #1a1b25;
+  --tooltip-muted: rgba(26, 27, 37, 0.55);
+  --login-glow: rgba(122, 115, 255, 0.22);
   --login-dot: rgba(255, 255, 255, 0.07);
   --login-card-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --panel: #12151d;
 }
 
 * {
@@ -85,8 +94,32 @@ body,
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss06", "tnum" 0;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+/* 얇은 스크롤바 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* 주 버튼: 위쪽에 얇은 하이라이트를 넣어 면이 납작해 보이지 않게 한다. */
+.ant-btn-variant-solid.ant-btn-color-primary:not(:disabled) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(16, 16, 20, 0.18);
+}
+
+.ant-btn-variant-outlined:not(:disabled) {
+  box-shadow: var(--shadow-xs);
 }
 
 kbd {
@@ -223,6 +256,11 @@ kbd {
   font-size: 15px;
 }
 
+/* 선택된 메뉴는 인디고 글자 + 옅은 인디고 면(Stripe 내비게이션). */
+.app-sider .ant-menu-item-selected {
+  font-weight: 600;
+}
+
 .sider-spacer {
   flex: 1;
 }
@@ -298,15 +336,13 @@ kbd {
   background: transparent;
 }
 
+/* Stripe 처럼 떠 있는 패널 대신 평평한 흰 본문을 사이드바 옆에 붙인다. */
 .app-panel {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 16px);
-  margin: 8px 8px 8px 0;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: var(--shadow-xs);
+  min-height: 100vh;
+  border-left: 1px solid var(--border);
+  background: var(--panel);
 }
 
 .app-header {
@@ -320,7 +356,6 @@ kbd {
   height: 52px;
   padding: 0 24px;
   border-bottom: 1px solid var(--border);
-  border-radius: 16px 16px 0 0;
   background: var(--glass);
   backdrop-filter: saturate(180%) blur(12px);
 }
@@ -367,7 +402,7 @@ kbd {
 }
 
 .app-content {
-  padding: 28px 32px 40px;
+  padding: 32px 40px 48px;
 }
 
 .icon-button {
@@ -470,19 +505,36 @@ kbd {
 
 .page h4.ant-typography {
   margin: 0;
-  font-size: 24px;
-  font-weight: 650;
-  letter-spacing: -0.03em;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.page-subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
 }
 
 .app-content .ant-card {
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-card);
 }
 
 .app-content .ant-card-head {
   border-bottom: 0;
   font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.app-content .ant-card-head-title {
+  color: var(--fg);
 }
 
 .app-content .ant-card-small > .ant-card-head + .ant-card-body {
@@ -494,8 +546,22 @@ kbd {
 }
 
 .app-content .ant-table-thead > tr > th {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
+  letter-spacing: 0.01em;
+  border-bottom-color: var(--border) !important;
+}
+
+.app-content .ant-table-tbody > tr.ant-table-row > td {
+  padding-block: 11px !important;
+}
+
+.app-content .ant-table-tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+.app-content .ant-pagination {
+  margin-block: 16px 4px !important;
 }
 
 .page-header {
@@ -595,6 +661,157 @@ kbd {
 }
 
 /* ───────── 로그인 ───────── */
+/* 넓은 화면: 왼쪽 소개(항상 어두운 면) + 오른쪽 로그인. 좁은 화면은 로그인만 보인다. */
+.login-split {
+  min-height: 100vh;
+}
+
+.login-aside {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .login-split {
+    display: grid;
+    grid-template-columns: minmax(440px, 5fr) 6fr;
+  }
+
+  .login-aside {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    height: 100vh;
+    padding: 40px 48px;
+    overflow: hidden;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    color: #fafafa;
+    background:
+      radial-gradient(ellipse 80% 60% at 0% 0%, rgba(99, 91, 255, 0.45), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 100% 20%, rgba(255, 128, 181, 0.12), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 100%, rgba(0, 212, 255, 0.18), transparent 60%),
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 100% 48px,
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 100%,
+      #0a0b12;
+  }
+
+  .login-page .login-head .brand-mark {
+    display: none;
+  }
+}
+
+.login-aside {
+  word-break: keep-all;
+}
+
+.login-aside-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.login-aside-brand .brand-mark {
+  color: #ffffff;
+  background: linear-gradient(145deg, #7a73ff, #533afd);
+}
+
+.login-aside-body h1 {
+  margin: 0 0 14px;
+  font-size: clamp(30px, 2.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+}
+
+.login-aside-body > p {
+  max-width: 420px;
+  margin: 0 0 32px;
+  color: rgba(250, 250, 250, 0.62);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.login-features {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.login-features li {
+  display: flex;
+  gap: 14px;
+}
+
+.login-feature-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #b3aeff;
+  font-size: 15px;
+}
+
+.login-features strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.login-features small {
+  color: rgba(250, 250, 250, 0.55);
+  font-size: 13px;
+}
+
+.login-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(8px);
+}
+
+.login-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  color: rgba(250, 250, 250, 0.8);
+  font-size: 13px;
+}
+
+.login-preview-row:first-child {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.login-preview-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7a73ff;
+  box-shadow: 0 0 0 3px rgba(122, 115, 255, 0.22);
+}
+
+.login-preview-app {
+  margin-left: auto;
+  color: rgba(250, 250, 250, 0.5);
+}
+
 .login-page {
   display: flex;
   min-height: 100vh;
@@ -622,6 +839,7 @@ kbd {
 }
 
 .login-head {
+  word-break: keep-all;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -769,6 +987,83 @@ h3.login-title.ant-typography {
   grid-column: -2 / -1;
 }
 
+/* 적용된 조건 칩(Cloudflare Security Events) */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: -8px;
+}
+
+.filter-chips-title {
+  margin-right: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  font-size: 12.5px;
+}
+
+.filter-chip-label {
+  color: var(--muted);
+}
+
+.filter-chip-value {
+  overflow: hidden;
+  color: var(--fg);
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.filter-chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--subtle);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.filter-chip button:hover {
+  background: var(--surface-muted);
+  color: var(--fg);
+}
+
+.filter-chips-clear {
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filter-chips-clear:hover {
+  text-decoration: underline;
+}
+
 /* 통계 줄: 하나의 테두리 안에 칸을 나눠 보여준다. */
 .stat-strip {
   display: grid;
@@ -776,7 +1071,7 @@ h3.login-title.ant-typography {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-card);
   transition: opacity 0.2s;
 }
 
@@ -797,16 +1092,40 @@ h3.login-title.ant-typography {
 }
 
 .stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--muted);
   font-size: 13px;
+  font-weight: 500;
+}
+
+.stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-muted);
+  color: var(--fg-soft);
+  font-size: 12px;
+}
+
+.stat:first-child .stat-icon {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
 }
 
 .stat-value {
+  margin-top: 6px;
   color: var(--fg);
-  font-size: 28px;
-  font-weight: 650;
+  font-size: 30px;
+  font-weight: 700;
   line-height: 1.15;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -829,24 +1148,16 @@ h3.login-title.ant-typography {
   align-items: flex-end;
 }
 
-/* 벤토 그리드: 추이 차트를 크게, 나머지는 옆에 쌓는다. */
+/* 추이 차트는 한 줄 전체, 유형별·앱별 분포는 아래에 나란히 둔다. */
 .bento {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  grid-template-rows: auto auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
 }
 
 .bento-trend {
-  grid-row: span 2;
+  grid-column: 1 / -1;
   display: flex;
-  flex-direction: column;
-}
-
-/* 추이 차트는 카드 높이만큼 늘어난다. */
-.bento-trend > .ant-card-body {
-  display: flex;
-  flex: 1;
   flex-direction: column;
 }
 
@@ -875,63 +1186,91 @@ h3.login-title.ant-typography {
   stroke-linecap: round;
 }
 
-.trend-grid {
-  stroke: var(--border);
-  stroke-width: 1;
-  stroke-dasharray: 3 4;
-}
-
-.trend-plot {
-  position: relative;
-  flex: 1;
-  cursor: crosshair;
-}
-
-.trend-plot .trend-svg {
-  position: absolute;
-  inset: 0;
-  height: 100% !important;
-}
-
-.trend-max {
-  position: absolute;
-  top: -2px;
-  left: 0;
-  z-index: 1;
-  color: var(--subtle);
-  font-size: 11px;
-}
-
-.trend-cursor {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--border-strong);
-  pointer-events: none;
-}
-
-.trend-dot {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  margin: -1px 0 0 -5px;
-  border: 2px solid var(--surface);
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-ring);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.trend-tooltip {
-  position: absolute;
-  top: 8px;
+/* 일자별 막대 그래프(Cloudflare Security Events) */
+.bars {
   display: flex;
   flex-direction: column;
-  margin-left: 10px;
+  padding-top: 6px;
+}
+
+.bars-plot {
+  position: relative;
+  margin-left: 30px;
+}
+
+.bars-grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.bars-grid-line {
+  position: relative;
+  border-top: 1px dashed var(--border);
+}
+
+.bars-grid-line:last-child {
+  border-top-style: solid;
+  border-top-color: var(--border-strong);
+}
+
+.bars-grid-line em {
+  position: absolute;
+  top: -8px;
+  right: calc(100% + 8px);
+  color: var(--subtle);
+  font-size: 11px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.bars-cols {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.bars-col {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  border-radius: 6px 6px 0 0;
+  transition: background 0.12s;
+}
+
+.bars-col.active {
+  background: var(--surface-muted);
+}
+
+.bars-bar {
+  width: 70%;
+  max-width: 34px;
+  border-radius: 4px 4px 1px 1px;
+  background: var(--accent);
+  opacity: 0.82;
+  transition: opacity 0.12s;
+}
+
+.bars-col.active .bars-bar {
+  opacity: 1;
+}
+
+.bars-tooltip {
+  position: absolute;
+  top: 4px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  margin-left: 16px;
   padding: 6px 10px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--tooltip-bg);
   color: var(--tooltip-fg);
   box-shadow: var(--shadow-float);
@@ -940,22 +1279,29 @@ h3.login-title.ant-typography {
   pointer-events: none;
 }
 
-.trend-tooltip.left {
-  transform: translateX(calc(-100% - 20px));
+.bars-tooltip.left {
+  transform: translateX(calc(-100% - 32px));
 }
 
-.trend-tooltip small {
+.bars-tooltip small {
   color: var(--tooltip-muted);
   font-size: 11px;
 }
 
-.trend-axis {
+.bars-axis {
   display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
+  gap: 4px;
+  margin: 8px 0 0 30px;
   color: var(--subtle);
-  font-size: 11.5px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
+}
+
+.bars-axis span {
+  flex: 1;
+  overflow: visible;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .bar-list {
@@ -968,7 +1314,7 @@ h3.login-title.ant-typography {
 
 .bar-list li {
   display: grid;
-  grid-template-columns: minmax(110px, 1.4fr) 1fr 30px;
+  grid-template-columns: minmax(110px, 1.4fr) 1fr 28px 40px;
   align-items: center;
   gap: 10px;
   padding: 5px 0;
@@ -1003,6 +1349,13 @@ h3.login-title.ant-typography {
   font-variant-numeric: tabular-nums;
 }
 
+.bar-share {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 1200px) {
   .stat-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1020,10 +1373,6 @@ h3.login-title.ant-typography {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .bento-trend {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
 }
 
 @media (max-width: 768px) {
@@ -1038,6 +1387,59 @@ h3.login-title.ant-typography {
   .bento {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* 이벤트 표 셀 */
+.cell-time,
+.cell-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-mono {
+  color: var(--fg-soft);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.cell-strong {
+  font-weight: 500;
+}
+
+.os-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-soft);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.os-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--subtle);
+}
+
+.os-ios::before {
+  background: var(--os-ios);
+}
+
+.os-aos::before {
+  background: var(--os-aos);
+}
+
+.code-chip {
+  display: inline-flex;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-muted);
+  color: var(--fg-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* 모바일 이벤트 카드 목록 */
@@ -1245,4 +1647,40 @@ h3.login-title.ant-typography {
 
 .mb-16 {
   margin-bottom: 16px;
+}
+
+/* 이벤트 펼침 상세 */
+.event-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px 8px 4px;
+}
+
+.event-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+}
+
+.event-detail-grid dt {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+
+.event-detail-grid dd {
+  margin: 0;
+  color: var(--fg);
+  word-break: break-all;
+}
+
+.event-detail-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.event-table .ant-table-tbody > tr.ant-table-row {
+  cursor: pointer;
 }

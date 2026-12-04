@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import type { EventOptions, EventPage, EventSummary, SavedQuery, SortDirection } from "../../api/types";
 import { useAuth, useMe } from "../../auth/AuthContext";
 import EventTable from "../../components/dashboard/EventTable";
+import FilterChips from "../../components/dashboard/FilterChips";
 import SavedQueryPanel from "../../components/dashboard/SavedQueryPanel";
 import SearchFilter from "../../components/dashboard/SearchFilter";
 import SummaryPanel from "../../components/dashboard/SummaryPanel";
@@ -73,7 +74,14 @@ export default function DashboardPage() {
 
   return (
     <div className="page">
-      <Typography.Title level={4}>대시보드</Typography.Title>
+      <div className="page-heading">
+        <Typography.Title level={4}>대시보드</Typography.Title>
+        <p className="page-subtitle">
+          {user.role === "ADMIN"
+            ? `전체 앱 ${accessibleApps.length}개의 보안 이벤트`
+            : `${user.groupName ?? ""} · 조회 가능한 앱 ${accessibleApps.length}개의 보안 이벤트`}
+        </p>
+      </div>
       {noAccess && (
         <Alert
           type="warning"
@@ -92,6 +100,7 @@ export default function DashboardPage() {
       )}
       <SavedQueryPanel currentCondition={condition} onApply={applySavedQuery} />
       <SearchFilter filters={filters} apps={accessibleApps} options={options} onSearch={applyFilters} />
+      <FilterChips filters={filters} apps={accessibleApps} onChange={applyFilters} />
       <SummaryPanel summary={summary} loading={loadingSummary} />
       <EventTable
         data={events}
@@ -102,6 +111,9 @@ export default function DashboardPage() {
           setSize(nextSize);
           setSort(nextSort);
         }}
+        onFocus={(focus) =>
+          applyFilters("appId" in focus ? { ...filters, appIds: [focus.appId] } : { ...filters, detectCodes: [focus.detectCode] })
+        }
       />
     </div>
   );

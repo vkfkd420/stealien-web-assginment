@@ -24,61 +24,68 @@ function systemPrefersDark(): boolean {
 }
 
 /**
- * antd 테마. 라이트는 뉴트럴(zinc) + 검정 주 버튼, 다크는 같은 톤의 어두운 면 + 바이올렛 주 버튼.
+ * antd 테마. Stripe 대시보드 톤을 참고했다.
+ * 라이트: 남색이 살짝 섞인 무채색 글자 + 인디고(#635bff) 주 버튼, 흰 본문 + 옅은 회색 사이드바.
+ * 다크: 같은 계열의 어두운 남색 면 + 밝은 인디고.
  * styles.css 의 :root / [data-theme="dark"] 변수와 값을 맞춘다.
  */
 export function buildTheme(resolved: ResolvedTheme): ThemeConfig {
   const dark = resolved === "dark";
-  const font = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  const font =
+    '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   return {
     algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
     token: {
-      colorPrimary: dark ? "#7c6cff" : "#18181b",
-      colorInfo: dark ? "#8b7dff" : "#6d5dfc",
-      colorLink: dark ? "#a397ff" : "#6d5dfc",
-      colorBgLayout: dark ? "#09090b" : "#fafafa",
-      colorBgContainer: dark ? "#111113" : "#ffffff",
-      colorBgElevated: dark ? "#18181b" : "#ffffff",
-      colorText: dark ? "#fafafa" : "#09090b",
-      colorTextSecondary: dark ? "#a1a1aa" : "#71717a",
-      colorTextTertiary: dark ? "#71717a" : "#a1a1aa",
-      colorBorder: dark ? "#2e2e33" : "#e4e4e7",
-      colorBorderSecondary: dark ? "#232326" : "#ececf0",
+      colorPrimary: dark ? "#7a73ff" : "#635bff",
+      colorInfo: dark ? "#7a73ff" : "#635bff",
+      colorLink: dark ? "#a29dff" : "#533afd",
+      colorBgLayout: dark ? "#0c0e14" : "#f8f9fb",
+      colorBgContainer: dark ? "#12151d" : "#ffffff",
+      colorBgElevated: dark ? "#181c26" : "#ffffff",
+      colorText: dark ? "#f2f4f7" : "#1a1b25",
+      colorTextSecondary: dark ? "#9aa3b2" : "#687385",
+      colorTextTertiary: dark ? "#6c7586" : "#a3acb9",
+      colorBorder: dark ? "#2a3040" : "#d5dbe1",
+      colorBorderSecondary: dark ? "#1f2431" : "#ebeef1",
       borderRadius: 8,
-      borderRadiusLG: 14,
+      borderRadiusLG: 12,
       controlHeight: 36,
       fontFamily: font,
       boxShadowSecondary: dark
         ? "0 12px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06)"
-        : "0 8px 30px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04)"
+        : "0 15px 35px rgba(50, 50, 93, 0.1), 0 5px 15px rgba(0, 0, 0, 0.07)"
     },
     components: {
-      Layout: { siderBg: dark ? "#09090b" : "#fafafa", bodyBg: dark ? "#09090b" : "#fafafa" },
+      Layout: { siderBg: dark ? "#0c0e14" : "#f8f9fb", bodyBg: dark ? "#0c0e14" : "#f8f9fb" },
       Menu: {
         itemBg: "transparent",
-        itemColor: dark ? "#a1a1aa" : "#52525b",
-        itemHoverBg: dark ? "#18181b" : "#f0f0f2",
-        itemHoverColor: dark ? "#fafafa" : "#09090b",
-        itemSelectedBg: dark ? "#202023" : "#ececef",
-        itemSelectedColor: dark ? "#fafafa" : "#09090b",
-        itemActiveBg: dark ? "#27272a" : "#e8e8eb",
-        itemHeight: 36,
+        itemColor: dark ? "#b4bcc9" : "#414552",
+        itemHoverBg: dark ? "#181c26" : "#eef0f4",
+        itemHoverColor: dark ? "#f2f4f7" : "#1a1b25",
+        itemSelectedBg: dark ? "rgba(122, 115, 255, 0.14)" : "#eeedff",
+        itemSelectedColor: dark ? "#b3aeff" : "#533afd",
+        itemActiveBg: dark ? "#1f2431" : "#e6e8ee",
+        itemHeight: 34,
         itemMarginInline: 10,
-        itemMarginBlock: 2,
-        itemBorderRadius: 8,
+        itemMarginBlock: 1,
+        itemBorderRadius: 7,
         activeBarBorderWidth: 0
       },
-      Card: { headerFontSize: 14, headerHeightSM: 44 },
+      Card: { headerFontSize: 15, headerHeightSM: 50 },
       Table: {
-        headerBg: dark ? "#151517" : "#fafafa",
-        headerColor: dark ? "#a1a1aa" : "#71717a",
+        headerBg: dark ? "#12151d" : "#ffffff",
+        headerColor: dark ? "#9aa3b2" : "#687385",
         headerSplitColor: "transparent",
-        rowHoverBg: dark ? "#161618" : "#fafafa",
-        borderColor: dark ? "#232326" : "#f0f0f2"
+        rowHoverBg: dark ? "#161a24" : "#f8f9fb",
+        rowExpandedBg: dark ? "#0f1219" : "#fbfbfd",
+        bodySortBg: "transparent",
+        headerSortActiveBg: dark ? "#161a24" : "#f8f9fb",
+        headerSortHoverBg: dark ? "#161a24" : "#f3f4f7",
+        borderColor: dark ? "#1f2431" : "#ebeef1"
       },
       Button: { primaryShadow: "none", defaultShadow: "none", dangerShadow: "none", fontWeight: 500 },
-      Tag: { defaultBg: dark ? "#1c1c1f" : "#f4f4f5" },
-      Segmented: { itemSelectedBg: dark ? "#27272a" : "#ffffff", trackBg: dark ? "#18181b" : "#f4f4f5" },
+      Tag: { defaultBg: dark ? "#1c2130" : "#f3f4f7" },
+      Segmented: { itemSelectedBg: dark ? "#262c3a" : "#ffffff", trackBg: dark ? "#181c26" : "#eef0f4" },
       Modal: { titleFontSize: 16 }
     }
   };
