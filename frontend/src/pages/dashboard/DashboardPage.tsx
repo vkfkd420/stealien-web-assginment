@@ -1,4 +1,5 @@
-import { Alert, Typography } from "antd";
+import { BookOutlined, CalendarOutlined, FilterOutlined } from "@ant-design/icons";
+import { Alert, Button, Grid, Typography } from "antd";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import type { EventOptions, EventPage, EventSummary, SavedQuery, SortDirection } from "../../api/types";
@@ -6,7 +7,7 @@ import { useAuth, useMe } from "../../auth/AuthContext";
 import EventTable from "../../components/dashboard/EventTable";
 import FilterChips from "../../components/dashboard/FilterChips";
 import SavedQueryPanel from "../../components/dashboard/SavedQueryPanel";
-import SearchFilter from "../../components/dashboard/SearchFilter";
+import SearchFilter, { countActive } from "../../components/dashboard/SearchFilter";
 import SummaryPanel from "../../components/dashboard/SummaryPanel";
 import { useApiError } from "../../hooks/useApiError";
 import { filtersToParams, fromSearchCondition, paramsToFilters, toSearchCondition, type DashboardFilters } from "../../utils/conditions";
@@ -32,6 +33,10 @@ export default function DashboardPage() {
   const [options, setOptions] = useState<EventOptions | null>(null);
   const [loadingEvents, setLoadingEvents] = useState(false);
   const [loadingSummary, setLoadingSummary] = useState(false);
+  // 넓은 화면에서는 조회 조건·저장된 조건을 접어 두고 버튼으로 펼친다(시안 D). 좁은 화면은 기존처럼 늘 보인다.
+  const wide = Grid.useBreakpoint().lg === true;
+  const [panel, setPanel] = useState<"filter" | "saved" | null>(null);
+  const togglePanel = (next: "filter" | "saved") => setPanel((cur) => (cur === next ? null : next));
 
   useEffect(() => {
     api.events.options().then(setOptions).catch(handleError);
@@ -68,19 +73,51 @@ export default function DashboardPage() {
 
   const applyFilters = (next: DashboardFilters) => setSearchParams(filtersToParams(next));
   const applySavedQuery = (query: SavedQuery) => applyFilters(fromSearchCondition(query.conditions));
+  const activeCount = countActive(filters);
+  const rangeText = filters.dateFrom || filters.dateTo ? `${filters.dateFrom ?? "처음"} ~ ${filters.dateTo ?? "최근"}` : "전체 기간";
 
   const excluded = events?.excludedAppIds ?? [];
   const noAccess = user.role !== "ADMIN" && accessibleApps.length === 0;
 
   return (
     <div className="page">
-      <div className="page-heading">
-        <Typography.Title level={4}>대시보드</Typography.Title>
-        <p className="page-subtitle">
-          {user.role === "ADMIN"
-            ? `전체 앱 ${accessibleApps.length}개의 보안 이벤트`
-            : `${user.groupName ?? ""} · 조회 가능한 앱 ${accessibleApps.length}개의 보안 이벤트`}
-        </p>
+      <div className="dash-head">
+        <div className="page-heading">
+          <Typography.Title level={4}>대시보드</Typography.Title>
+          <p className="page-subtitle">
+            {user.role === "ADMIN"
+              ? `전체 앱 ${accessibleApps.length}개의 보안 이벤트`
+              : `${user.groupName ?? ""} · 조회 가능한 앱 ${accessibleApps.length}개의 보안 이벤트`}
+          </p>
+        </div>
+        {wide && (
+          <div className="dash-pills">
+            <Button shape="round" size="large" icon={<CalendarOutlined />} onClick={() => togglePanel("filter")}>
+              <span className="pill-key">기간</span>
+              {rangeText}
+            </Button>
+            <Button
+              shape="round"
+              size="large"
+              icon={<FilterOutlined />}
+              aria-expanded={panel === "filter"}
+              className={panel === "filter" ? "pill-on" : undefined}
+              onClick={() => togglePanel("filter")}
+            >
+              조회 조건 <span className="pill-key">{activeCount}개</span>
+            </Button>
+            <Button
+              shape="round"
+              size="large"
+              icon={<BookOutlined />}
+              aria-expanded={panel === "saved"}
+              className={panel === "saved" ? "pill-on" : undefined}
+              onClick={() => togglePanel("saved")}
+            >
+              저장된 조건
+            </Button>
+          </div>
+        )}
       </div>
       {noAccess && (
         <Alert
@@ -98,10 +135,20 @@ export default function DashboardPage() {
           description="공유받은 조회 조건은 내 앱 라이선스 범위 안에서만 실행됩니다."
         />
       )}
-      <SavedQueryPanel currentCondition={condition} onApply={applySavedQuery} />
-      <SearchFilter filters={filters} apps={accessibleApps} options={options} onSearch={applyFilters} />
+      {(!wide || panel === "saved") && <SavedQueryPanel currentCondition={condition} onApply={applySavedQuery} />}
+      {(!wide || panel === "filter") && (
+        <SearchFilter
+          filters={filters}
+          apps={accessibleApps}
+          options={options}
+          onSearch={(next) => {
+            applyFilters(next);
+            setPanel(null);
+          }}
+        />
+      )}
       <FilterChips filters={filters} apps={accessibleApps} onChange={applyFilters} />
-      <SummaryPanel summary={summary} loading={loadingSummary} />
+      <SummaryPanel summary={summary} loading={loadingSummary} apps={accessibleApps} />
       <EventTable
         data={events}
         loading={loadingEvents}

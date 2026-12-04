@@ -187,6 +187,36 @@
   - DESIGN.md 3.1 을 Stripe(톤) + Cloudflare(기능) 기준으로 다시 썼다.
   - 확인: 라이트·다크·모바일, 펼침 상세에서 "이 앱만 보기" → URL `?app=6`·칩·13건, 콘솔 오류 없음
   - 테스트 26개, typecheck, build 통과
+- [x] README.md 작성, 제출 zip 생성 (2026-12-04)
+  - README: 실행 방법, 테스트 계정, 스택, 폴더 구조, 테스트 명령. 자세한 내용은 DESIGN.md 로 안내
+  - zip: `D:\workspace\web-project\stealien-web-assginment-강현민.zip` (저장소 밖)
+    - git 추적 파일 + README 기준 108개, 최상위 폴더 `stealien-web-assginment/`
+    - 뺀 것: WORK_NOTES.md, .git, node_modules, dist, build, .gradle, backend/data, tsconfig.tsbuildinfo
+    - 압축을 푼 폴더에서 `docker build` 성공 확인
+    - 다시 만들 때: `git ls-files --cached --others --exclude-standard` 목록에서 WORK_NOTES.md·tsbuildinfo 를 빼고 복사한 뒤 Windows `tar.exe -a -c -f` 로 압축
+- [x] UI UX Pro Max 스킬 설치, 리디자인 시안 2안 (2026-12-04)
+  - 스킬: `nextlevelbuilder/ui-ux-pro-max-skill`(MIT)을 `~/.claude/skills/ui-ux-pro-max` 에 설치(사용자 전역, 저장소 밖)
+  - 이 PC에는 Python 이 없어 `python:3.12-slim` Docker 이미지로 `scripts/search.py` 를 실행했다.
+  - 시안: `D:\workspace\web-project\design-mockups\` (저장소 밖, 제출물 아님)
+    - `index.html`: A/B 전환, `mockup-a.png`, `mockup-b.png`: 1440px 전체 캡처
+    - A안 Data-Dense Light: 패싯 필터, 선 그래프, 12열 그리드, 36px 행
+    - B안 Ops Console Dark: 쿼리 토큰 바, 앱×일자 히트맵, 수집 상태 표시
+  - 실제 앱 코드에는 아직 반영하지 않았다(어느 안을 적용할지 사용자 결정 대기).
+  - 피드백 "둘 다 눈에 잘 안 들어온다" → C안 Clear Hierarchy (`c.html`, `mockup-c.png`)
+    - 원인: 같은 무게의 카드 8개, 12–13px 글자, 최대 밀도
+    - 스킬 `--variance 2 --density 3` → Minimalism & Swiss Style
+    - 3구역(한눈에 → 어디서 많이 → 최근 이벤트), 큰 숫자 하나, 본문 16px, 주 버튼 하나, 데이터 색 하나
+  - C안은 후보로 보관, 다른 안 요청 → D안 Bento (`d.html`, `mockup-d.png`)
+    - 스킬 `--domain style "bento grid dashboard"` → Bento Box Grid (`--variance 8` 1순위 Brutalism 은 포트폴리오용이라 제외)
+    - 크기가 다른 타일(2×2 어두운 요약 → 2×1 추이 → 1×1 답), 사이드바 대신 상단 탭, 필터는 기간 + 조건 n개
+- [x] D안 실제 적용 (2026-12-04)
+  - `DefaultLayout`: 넓은 화면은 상단 가로 탭(빠른 이동·테마·계정 메뉴 포함), 모바일은 그대로
+  - `DashboardPage`: 제목 옆 "기간 · 조회 조건 n개 · 저장된 조건" 버튼으로 패널 펼침, 조회하면 접힘. 좁은 화면은 패널 항상 표시
+  - `SummaryPanel`: 지표 줄 → Bento 타일(어두운 큰 타일, 일자별 추이, 가장 많은 앱, 가장 많은 날, 유형별·앱별 Top N). OS 비율은 앱 목록의 osType 으로 계산
+  - `TrendChart`: 가장 많은 날 막대만 진하게
+  - 이벤트 표(페이징·정렬·펼침 상세)는 그대로 타일 아래에 둠. 시안의 "최근 이벤트 5건" 타일은 표와 겹쳐 넣지 않음
+  - 확인: 라이트·다크·모바일, 패널 열고 닫기, `?app=6&code=010001` → 5건·칩·타일 반영, 사용자 관리 화면, 콘솔 오류 없음
+  - `TrendChart` 의 sparkline 모드는 이제 쓰는 곳이 없다(지우지 않고 둠)
 
 > 작업 단위가 끝날 때마다 이 노트를 갱신한다. commit·push 는 사용자에게 먼저 묻고 승인받은 뒤에 한다(다른 PC에서 이어서 작업하려면 push 가 필요하다).
 
@@ -197,7 +227,6 @@
   - 감사 로그, 로그인 시도 제한
   - FE 번들 분할(현재 약 1.3MB)
   - 화면(컴포넌트) 단위 테스트
-- [ ] 제출 zip을 만든다. 파일명은 `stealien-web-assginment-{지원자명}.zip`이고, 빌드 결과물과 node_modules는 뺀다.
 - [ ] (선택) BE가 꺼졌을 때 개발 서버의 502 안내를 "서버에 연결할 수 없습니다"로 합친다.
 
 ## 2. 개발 환경 (이 PC 기준)

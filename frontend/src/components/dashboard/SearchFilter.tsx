@@ -38,7 +38,7 @@ function toFormValues(filters: DashboardFilters): FormValues {
 }
 
 /** 적용 중인 조건 개수(모바일에서 접힌 필터에 표시) */
-function countActive(filters: DashboardFilters): number {
+export function countActive(filters: DashboardFilters): number {
   return [
     filters.dateFrom || filters.dateTo,
     filters.appIds.length,

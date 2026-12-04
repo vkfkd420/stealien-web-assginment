@@ -9,7 +9,7 @@ import {
   TeamOutlined,
   UserOutlined
 } from "@ant-design/icons";
-import { App as AntApp, Avatar, Dropdown, Grid, Layout, Menu, Tag, Typography } from "antd";
+import { App as AntApp, Avatar, Dropdown, Grid, Layout, Tag, Typography } from "antd";
 import { useEffect, useState, type ReactNode } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { isMockMode } from "../api/client";
@@ -57,7 +57,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
 }
 
 /**
- * 넓은 화면(lg 이상): 밝은 사이드바 + 테두리 있는 본문 패널(inset).
+ * 넓은 화면(lg 이상): 상단 가로 탭 메뉴 + 가운데 정렬 본문(Bento 시안 D).
  * 좁은 화면: 상단 앱바 + 떠 있는 하단 탭바(모바일 앱 형태).
  * 어디서든 Ctrl/⌘ + K 로 빠른 이동 메뉴를 연다.
  */
@@ -208,52 +208,46 @@ export default function DefaultLayout() {
 
   return (
     <Layout className="app-layout app-layout-desktop">
-      <Layout.Sider width={248} className="app-sider">
-        <div className="sider-inner">
+      <header className="topnav">
+        <div className="topnav-inner">
           <Brand />
-          <button type="button" className="search-trigger" onClick={() => setPaletteOpen(true)}>
-            <SearchOutlined />
-            <span className="search-trigger-label">빠른 이동</span>
-            <kbd>{IS_MAC ? "⌘" : "Ctrl"} K</kbd>
-          </button>
-          <div className="sider-section-label">메뉴</div>
-          <Menu
-            mode="inline"
-            selectedKeys={current ? [current.key] : []}
-            items={menuItems.map(({ key, label, icon }) => ({ key, label, icon }))}
-            onClick={({ key }) => navigate(key)}
-          />
-          <div className="sider-spacer" />
-          {userMenu(
-            <button type="button" className="sider-user" aria-label="내 계정 메뉴">
-              {avatar(34)}
-              <span className="sider-user-text">
-                <strong>{user.name}</strong>
-                <small>{roleText}</small>
-              </span>
-            </button>,
-            "topLeft"
-          )}
+          <nav className="topnav-tabs" aria-label="주 메뉴">
+            {menuItems.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={item.key === current?.key ? "topnav-tab active" : "topnav-tab"}
+                aria-current={item.key === current?.key ? "page" : undefined}
+                onClick={() => navigate(item.key)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+          <div className="topnav-right">
+            <button type="button" className="search-trigger" onClick={() => setPaletteOpen(true)}>
+              <SearchOutlined />
+              <span className="search-trigger-label">빠른 이동</span>
+              <kbd>{IS_MAC ? "⌘" : "Ctrl"} K</kbd>
+            </button>
+            {mockTag}
+            <ThemeToggle />
+            {userMenu(
+              <button type="button" className="topnav-user" aria-label="내 계정 메뉴">
+                {avatar(32)}
+                <span className="sider-user-text">
+                  <strong>{user.name}</strong>
+                  <small>{roleText}</small>
+                </span>
+              </button>,
+              "bottomRight"
+            )}
+          </div>
         </div>
-      </Layout.Sider>
-      <Layout className="app-main">
-        <div className="app-panel">
-          <header className="app-header">
-            <div className="app-header-left">
-              <span className="breadcrumb-root">SecureEvents</span>
-              <span className="breadcrumb-sep">/</span>
-              <span className="breadcrumb-current">{current?.label ?? ""}</span>
-            </div>
-            <div className="app-header-right">
-              {mockTag}
-              <ThemeToggle />
-            </div>
-          </header>
-          <Layout.Content className="app-content">
-            <Outlet />
-          </Layout.Content>
-        </div>
-      </Layout>
+      </header>
+      <Layout.Content className="app-content app-content-top">
+        <Outlet />
+      </Layout.Content>
       {palette}
     </Layout>
   );

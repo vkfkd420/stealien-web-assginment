@@ -122,6 +122,8 @@ function BarTrend({ items, height }: { items: CountItem[]; height: number }) {
   // 날짜 글자가 겹치지 않게 최대 8개 정도만 표시한다.
   const labelEvery = Math.max(1, Math.ceil(days.length / 8));
   const hovered = hover === null ? null : days[hover];
+  // 가장 많은 날의 막대만 진하게 칠해 눈이 먼저 가게 한다(시안 D).
+  const peak = Math.max(...days.map((d) => d.count));
 
   return (
     <div className="bars">
@@ -136,7 +138,7 @@ function BarTrend({ items, height }: { items: CountItem[]; height: number }) {
         <div className="bars-cols" onMouseLeave={() => setHover(null)}>
           {days.map((day, i) => (
             <div key={day.key} className={hover === i ? "bars-col active" : "bars-col"} onMouseEnter={() => setHover(i)}>
-              <span className="bars-bar" style={{ height: `${(day.count / max) * 100}%` }} />
+              <span className={peak > 0 && day.count === peak ? "bars-bar peak" : "bars-bar"} style={{ height: `${(day.count / max) * 100}%` }} />
             </div>
           ))}
         </div>
