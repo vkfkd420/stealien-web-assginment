@@ -167,3 +167,94 @@ describe("mock api - 수집과 조회 조건 공유", () => {
     expect((await api.savedQueries.list())[0].conditions.detectCodes).toEqual(["020001"]);
   });
 });
+
+// BE ErrorCaseIntegrationTest 와 같은 오류 케이스를 mock 에서 검증한다.
+describe("mock api - 오류 케이스", () => {
+  const groupId = async (name: string) => (await api.groups.list()).find((g) => g.name === name)!.id;
+  const userId = async (loginId: string) => (await api.users.list()).find((u) => u.loginId === loginId)!.id;
+
+  it("없는 대상은 404", async () => {
+    await login("admin");
+    await expectStatus(api.groups.update(999999, "X"), 404);
+    await expectStatus(api.groups.remove(999999), 404);
+    await expectStatus(api.apps.update(999999, { appName: "X", enabled: true }), 404);
+    await expectStatus(api.users.update(999999, { name: "X", role: "USER", groupId: await groupId("Alpha"), enabled: true }), 404);
+    await expectStatus(api.savedQueries.remove(999999), 404);
+  });
+
+  it("중복·참조 중인 데이터는 409", async () => {
+    await login("admin");
+    const alpha = await groupId("Alpha");
+    await expectStatus(api.users.create({ loginId: "alpha-user1", password: "Passw0rd!", name: "중복", role: "USER", groupId: alpha }), 409);
+    await expectStatus(api.apps.create({ packageName: "com.example.atlas.ios", appName: "중복", osType: "ios" }), 409);
+    await expectStatus(api.groups.create("Bravo"), 409);
+    await expectStatus(api.groups.update(alpha, "Bravo"), 409);
+    await expectStatus(api.groups.remove(alpha), 409);
+  });
+
+  it("업무 규칙 위반은 400·403", async () => {
+    await login("admin");
+    const alpha = await groupId("Alpha");
+    await expectStatus(api.users.create({ loginId: "admin2", password: "Passw0rd!", name: "관리자2", role: "ADMIN", groupId: alpha }), 400);
+    await expectStatus(api.users.update(await userId("admin"), { name: "관리자", role: "USER", groupId: alpha, enabled: false }), 403);
+    await expectStatus(api.users.create({ loginId: "no-group", password: "Passw0rd!", name: "무소속", role: "USER", groupId: null }), 400);
+    await expectStatus(api.users.setLicenses(await userId("alpha-admin"), [await appId("com.example.atlas.ios")]), 400);
+    await login("admin");
+    await expectStatus(api.groups.setLicenses(alpha, [999999]), 400);
+    await expectStatus(api.apps.create({ packageName: "com.bad name", appName: "Bad", osType: "aos" }), 400);
+
+    await login("alpha-admin");
+    await expectStatus(
+      api.users.update(await userId("alpha-user1"), { name: "Alpha 사용자1", role: "GROUP_ADMIN", groupId: alpha, enabled: true }),
+      403
+    );
+  });
+
+  it("비활성 앱은 새 라이선스로 부여할 수 없다", async () => {
+    const atlasIos = await appId("com.example.atlas.ios");
+    await api.apps.update(atlasIos, { appName: "Atlas iOS", enabled: false });
+    const alpha = await groupId("Alpha");
+    await api.groups.setLicenses(alpha, [await appId("com.example.beacon.android")]);
+    await expectStatus(api.groups.setLicenses(alpha, [atlasIos]), 400);
+  });
+
+  it("이벤트 수집은 거부 사유를 줄 번호와 함께 돌려준다", async () => {
+    const deltaIos = await appId("com.example.delta.ios");
+    await api.apps.update(deltaIos, { appName: "Delta iOS", enabled: false });
+    const line = (id: string, extra: Record<string, unknown>) =>
+      JSON.stringify({
+        event_id: id,
+        package_name: "com.example.atlas.ios",
+        app_name: "X",
+        app_version: "1.0.0",
+        osType: "ios",
+        device: "D",
+        detect_code: "010001",
+        occurred_at: "2026-10-15T10:00:00+09:00",
+        ...extra
+      });
+    const content = [
+      line("e-os", { osType: "aos" }),
+      line("e-disabled", { package_name: "com.example.delta.ios" }),
+      line("e-ver", { appVer: "9.9.9" }),
+      line("e-tz", { occurred_at: "2026-10-15T10:00:00" }),
+      line("e-code", { detect_code: "01A001" }),
+      JSON.stringify({ event_id: "e-missing", package_name: "com.example.atlas.ios" }),
+      "",
+      "[1,2,3]"
+    ].join("\n");
+    const result = await api.events.importFile(new File([content], "events.jsonl"));
+    expect(result).toMatchObject({ inserted: 0, rejected: 7 });
+    const messages = result.errors.map((e) => e.message).join("\n");
+    for (const keyword of ["OS", "비활성화된 앱", "appVer", "시간대", "숫자 문자열", "값이 없거나"]) {
+      expect(messages).toContain(keyword);
+    }
+    result.errors.forEach((e) => expect(e.line).toBeGreaterThan(0));
+  });
+
+  it("로그아웃하면 세션이 끝난다", async () => {
+    await login("alpha-user1");
+    await api.auth.logout();
+    await expectStatus(api.auth.me(), 401);
+  });
+});

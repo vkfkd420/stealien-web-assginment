@@ -34,7 +34,10 @@ export function AuthProvider({ api, children }: { api: ApiClient; children: Reac
   }, [api]);
 
   useEffect(() => {
-    refresh().finally(() => setLoading(false));
+    // 서버에 연결할 수 없는 등 401 이외의 오류면 로그인하지 않은 상태로 시작한다(로그인 시도 때 오류 메시지를 보여준다).
+    refresh()
+      .catch(() => setMe(null))
+      .finally(() => setLoading(false));
   }, [refresh]);
 
   const login = useCallback(

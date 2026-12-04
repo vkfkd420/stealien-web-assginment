@@ -128,6 +128,13 @@ export function createMockApi(options: MockApiOptions = {}): ApiClient {
     return group;
   }
 
+  /** 경로로 지정한 그룹(/groups/{id})이 없으면 404. BE GroupService 와 같다. */
+  function getGroup(id: number) {
+    const group = db.groups.find((g) => g.id === id);
+    if (!group) throw notFound("그룹을 찾을 수 없습니다.");
+    return group;
+  }
+
   function findManageable(actor: MockUser, id: number): MockUser {
     const target = db.users.find((u) => u.id === id);
     if (!target) throw notFound("사용자를 찾을 수 없습니다.");
@@ -213,7 +220,7 @@ export function createMockApi(options: MockApiOptions = {}): ApiClient {
       update: (id, name) =>
         run(() => {
           requireRole(me(), "ADMIN");
-          const group = findGroup(id);
+          const group = getGroup(id);
           if (db.groups.some((g) => g.name === name && g.id !== id)) throw conflict("이미 존재하는 그룹명입니다.");
           group.name = name;
           return toGroup(group);
@@ -221,7 +228,7 @@ export function createMockApi(options: MockApiOptions = {}): ApiClient {
       remove: (id) =>
         run(() => {
           requireRole(me(), "ADMIN");
-          findGroup(id);
+          getGroup(id);
           if (db.users.some((u) => u.groupId === id)) {
             throw conflict("소속 사용자가 있는 그룹은 삭제할 수 없습니다. 사용자를 먼저 이동해 주세요.");
           }
@@ -230,7 +237,7 @@ export function createMockApi(options: MockApiOptions = {}): ApiClient {
       setLicenses: (id, appIds) =>
         run(() => {
           requireRole(me(), "ADMIN");
-          const group = findGroup(id);
+          const group = getGroup(id);
           const requested = [...new Set(appIds)];
           for (const appId of requested) {
             const app = db.apps.find((a) => a.id === appId);
