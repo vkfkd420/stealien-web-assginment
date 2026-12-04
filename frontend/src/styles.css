@@ -1198,7 +1198,7 @@ h3.login-title.ant-typography {
   gap: 16px;
   grid-template-areas:
     "hero  hero  trend trend"
-    "hero  hero  app   peak"
+    "app   peak  apps  apps"
     "codes codes apps  apps";
   transition: opacity 0.2s;
 }
@@ -1284,7 +1284,7 @@ h3.login-title.ant-typography {
   grid-area: hero;
   position: relative;
   overflow: hidden;
-  padding: 32px;
+  padding: 24px 28px;
   border-color: transparent;
   background: var(--hero-bg);
   color: var(--hero-fg);
@@ -1308,8 +1308,8 @@ h3.login-title.ant-typography {
 }
 
 .hero-num {
-  margin-top: 20px;
-  font-size: 104px;
+  margin-top: 4px;
+  font-size: 64px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -1317,17 +1317,17 @@ h3.login-title.ant-typography {
 }
 
 .hero-num small {
-  margin-left: 6px;
-  font-size: 32px;
+  margin-left: 4px;
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: 0;
 }
 
 .hero-lead {
-  max-width: 440px;
-  margin: 16px 0 24px;
+  max-width: 480px;
+  margin: 8px 0 16px;
   color: var(--hero-soft);
-  font-size: 18px;
+  font-size: 16px;
   word-break: keep-all;
 }
 
@@ -1337,9 +1337,9 @@ h3.login-title.ant-typography {
 
 .hero-foot {
   display: flex;
-  gap: 36px;
+  gap: 32px;
   margin: auto 0 0;
-  padding-top: 20px;
+  padding-top: 14px;
   border-top: 1px solid var(--hero-line);
 }
 
@@ -1350,7 +1350,7 @@ h3.login-title.ant-typography {
 
 .hero-foot dd {
   margin: 2px 0 0;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1415,7 +1415,7 @@ h3.login-title.ant-typography {
   }
 
   .hero-num {
-    font-size: 72px;
+    font-size: 56px;
   }
 
   .hero-foot {
@@ -1668,7 +1668,49 @@ h3.login-title.ant-typography {
 }
 
 .cell-strong {
+  font-weight: 600;
+}
+
+.cell-date {
+  margin-right: 8px;
+  color: var(--muted);
+}
+
+.cell-time {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cell-dim {
+  color: var(--muted);
+}
+
+.cell-os {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.cell-device {
+  color: var(--muted);
+}
+
+.code-cell {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.code-cell b {
   font-weight: 500;
+}
+
+.code-cell code {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
 }
 
 .os-badge {

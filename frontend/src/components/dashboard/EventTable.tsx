@@ -18,6 +18,32 @@ const osTag = (value: string) => <span className={`os-badge os-${value}`}>{OS_LA
 
 const codeChip = (value: string) => <span className="code-chip">{detectCodeLabel(value)}</span>;
 
+/** 표 칸용: 유형 이름을 앞에 굵게, 코드는 뒤에 흐리게(한 줄) */
+const codeCell = (value: string) => {
+  const [code, name] = detectCodeLabel(value).split(" · ");
+  return name ? (
+    <span className="code-cell">
+      <b>{name}</b>
+      <code>{code}</code>
+    </span>
+  ) : (
+    <span className="code-cell">
+      <b>{code}</b>
+    </span>
+  );
+};
+
+/** 날짜는 흐리게, 시각은 진하게 한 줄로 보여 시간 순서를 빨리 훑게 한다. */
+const timeCell = (value: string) => {
+  const [date, time] = formatKst(value).split(" ");
+  return (
+    <span className="cell-time">
+      <span className="cell-date">{date}</span>
+      {time}
+    </span>
+  );
+};
+
 /** 행을 펼치면 보이는 상세. 원본 시각(ISO)과 수집 시각까지 보여준다(Cloudflare Security Events 의 펼침 상세). */
 function EventDetail({ event, onFocus }: { event: SecurityEvent; onFocus?: Props["onFocus"] }) {
   const rows: [string, ReactNode][] = [
@@ -59,7 +85,7 @@ function EventDetail({ event, onFocus }: { event: SecurityEvent; onFocus?: Props
 function EventCards({ data, loading, sort, onChange }: Props) {
   const events = data?.content ?? [];
   const page = data?.page ?? 0;
-  const size = data?.size ?? 20;
+  const size = data?.size ?? 10;
   return (
     <Card
       size="small"
@@ -131,7 +157,7 @@ export default function EventTable(props: Props) {
         locale={{ emptyText: "조건에 맞는 이벤트가 없습니다." }}
         pagination={{
           current: (data?.page ?? 0) + 1,
-          pageSize: data?.size ?? 20,
+          pageSize: data?.size ?? 10,
           total: data?.totalElements ?? 0,
           showSizeChanger: true,
           pageSizeOptions: [10, 20, 50, 100],
@@ -142,33 +168,43 @@ export default function EventTable(props: Props) {
           const nextSort: SortDirection = order === "ascend" ? "asc" : "desc";
           // 정렬이 바뀌면 첫 페이지부터 본다.
           const page = nextSort !== sort ? 0 : (pagination.current ?? 1) - 1;
-          onChange(page, pagination.pageSize ?? 20, nextSort);
+          onChange(page, pagination.pageSize ?? 10, nextSort);
         }}
         columns={[
           {
             title: "발생 시각 (KST)",
             dataIndex: "occurredAt",
-            width: 170,
+            width: 200,
             sorter: true,
             sortOrder: sort === "asc" ? "ascend" : "descend",
             sortDirections: ["descend", "ascend", "descend"],
-            render: (value: string) => <span className="cell-time">{formatKst(value)}</span>
+            render: timeCell
           },
-          { title: "이벤트 ID", dataIndex: "eventId", width: 110, render: (value: string) => <span className="cell-mono">{value}</span> },
           {
             title: "앱",
             dataIndex: "appName",
+            width: 190,
+            ellipsis: true,
             render: (_: string, record) => (
-              <>
-                <div className="cell-strong">{record.appName}</div>
-                <div className="text-secondary">{record.packageName}</div>
-              </>
+              <span className="cell-strong" title={record.packageName}>
+                {record.appName}
+              </span>
             )
           },
-          { title: "버전", dataIndex: "appVersion", width: 80, render: (value: string) => <span className="cell-mono">{value}</span> },
-          { title: "OS", dataIndex: "osType", width: 90, render: osTag },
-          { title: "기기", dataIndex: "device", width: 120 },
-          { title: "탐지 유형", dataIndex: "detectCode", width: 190, render: codeChip }
+          { title: "탐지 유형", dataIndex: "detectCode", width: 190, render: codeCell },
+          {
+            title: "OS · 기기",
+            dataIndex: "osType",
+            width: 210,
+            render: (_: string, record) => (
+              <span className="cell-os">
+                {osTag(record.osType)}
+                <span className="cell-device">{record.device}</span>
+              </span>
+            )
+          },
+          { title: "버전", dataIndex: "appVersion", width: 80, render: (value: string) => <span className="cell-mono cell-dim">{value}</span> },
+          { title: "이벤트 ID", dataIndex: "eventId", render: (value: string) => <span className="cell-mono cell-dim">{value}</span> }
         ]}
       />
     </Card>

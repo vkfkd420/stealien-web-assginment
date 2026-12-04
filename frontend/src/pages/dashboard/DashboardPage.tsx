@@ -26,7 +26,7 @@ export default function DashboardPage() {
   const condition = useMemo(() => toSearchCondition(filters), [filters]);
 
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(20);
+  const [size, setSize] = useState(10);
   const [sort, setSort] = useState<SortDirection>("desc");
   const [events, setEvents] = useState<EventPage | null>(null);
   const [summary, setSummary] = useState<EventSummary | null>(null);
